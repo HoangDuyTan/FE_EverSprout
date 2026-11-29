@@ -3,8 +3,6 @@ import HomePage from "./pages/home/HomePage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
-
-import "./styles/globals.css";
 import ProductListingPage from "./pages/products/ProductListingPage.tsx";
 import AboutPage from "./pages/about/AboutPage.tsx";
 import GuidePage from "./pages/guides/GuidePage.tsx";
@@ -14,6 +12,10 @@ import ChatbotWidget from "./components/common/ChatbotWidget.tsx";
 import CartPage from "./pages/cart/CartPage";
 import ProductDetailPage from "./pages/products/ProductDetailPage";
 import FavoritesPage from "./pages/favorites/FavoritesPage";
+import PaymentPage from "./pages/payment/PaymentPage.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
+
+import "./styles/globals.css";
 
 function App() {
     return (
@@ -34,6 +36,8 @@ function App() {
                 <Route path="/guides" element={<GuidePage/>}/>
                 <Route path="/guides/:id" element={<GuideDetailPage/>}/>
                 <Route path="/contact" element={<ContactPage/>}/>
+                <Route path="/payment" element={<PaymentPage/>}/>
+                <Route path="/profile" element={<ProfilePage/>}/>
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
 

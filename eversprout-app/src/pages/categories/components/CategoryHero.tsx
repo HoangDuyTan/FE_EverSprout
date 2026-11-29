@@ -1,8 +1,30 @@
 import { Link } from "react-router-dom";
 import { House, Leaf } from "lucide-react";
-import { categories, products } from "../../../data/products";
+import { useEffect, useState } from "react";
+import { getProducts } from "../../../service/productService";
 
 export default function CategoryHero() {
+
+    const [stats, setStats] = useState<{
+        products: number;
+        groups: number;
+    } | null>(null);
+
+    useEffect(() => {
+        getProducts()
+            .then((data) => {
+                setStats({
+                    products: data.length,
+                    groups: new Set(
+                        data.map((item) => item.category)
+                    ).size
+                });
+            })
+            .catch(() => {
+                setStats(null);
+            });
+    }, []);
+
     return (
         <section className="category-hero">
             <div className="category-breadcrumb">
@@ -21,11 +43,11 @@ export default function CategoryHero() {
                 <div className="category-hero-stats">
                     <div>
                         <span>TỔNG SẢN PHẨM</span>
-                        <strong>{products.length} Mẫu</strong>
+                        <strong>{stats ? stats.products : "--"} Mẫu</strong> {/* gọi getProducts() để lấy data từ Json Server*/}
                     </div>
                     <div>
                         <span>NHÓM ĐANG BÁN</span>
-                        <strong>{categories.length} Nhóm</strong>
+                        <strong>{stats ? stats.groups : "--"} Nhóm</strong>
                     </div>
                 </div>
             </div>

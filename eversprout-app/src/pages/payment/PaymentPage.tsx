@@ -1,30 +1,21 @@
 import { FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { ChevronRight, CircleCheck, CreditCard, ShieldCheck, ShoppingCart, Sparkles } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import { CartItem, formatPrice, getCart } from "../../data/cart";
-import { products } from "../../data/products";
+import { CartItem,formatPrice,getCart,getCartItemPrice} from "../../data/cart";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
 import ShippingSection, { ShippingType } from "./components/ShippingSection";
 import PaymentMethodSection, { PaymentType } from "./components/PaymentMethodSection";
 import OrderSummary from "./components/OrderSummary";
 import "./tailwind.css";
 
-const fallbackItems: CartItem[] = [
-    { product: products[0], quantity: 2 },
-    { product: products[1], quantity: 3 },
-    { product: products[2], quantity: 1 }
-];
 
 export default function PaymentPage() {
     const navigate = useNavigate();
 
-    const [items] = useState<CartItem[]>(() => {
-        const saved = getCart();
-        return saved.length > 0 ? saved : fallbackItems;
-    });
+    const [items] = useState<CartItem[]>(getCart);
 
     const [recipient, setRecipient] = useState<RecipientInfo>({
         fullName: "",
@@ -45,7 +36,7 @@ export default function PaymentPage() {
     const [submitted, setSubmitted] = useState(false);
     const [orderCode] = useState(() => "DH" + Math.floor(1000 + Math.random() * 9000));
 
-    const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    const subtotal = items.reduce((sum, item) => sum + getCartItemPrice(item) * item.quantity,0);
     const discount = appliedCoupon ? Math.round(subtotal * 0.1) : 0;
     const shippingFee = shipping === "express" ? 35000 : 0;
     const total = subtotal - discount + shippingFee;
@@ -68,6 +59,11 @@ export default function PaymentPage() {
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    // xly cart Empty
+    if (items.length === 0) {
+        return <Navigate to="/cart" replace />;
+    }
 
     return (
         <>

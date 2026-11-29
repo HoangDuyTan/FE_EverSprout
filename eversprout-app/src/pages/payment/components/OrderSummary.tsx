@@ -1,6 +1,6 @@
 import { CircleCheck, Lock, ShieldCheck, Tag } from "lucide-react";
 import type { CartItem } from "../../../data/cart";
-import { formatPrice } from "../../../data/cart";
+import {formatPrice,getCartItemKey,getCartItemPrice} from "../../../data/cart";
 
 interface OrderSummaryProps {
     items: CartItem[];
@@ -42,8 +42,10 @@ export default function OrderSummary({
                 </div>
 
                 <div className="flex flex-col gap-4">
-                    {items.map(({ product, quantity }) => (
-                        <div key={product.id} className="flex items-center gap-3.5">
+                    {items.map((item) => {
+                        const { product, quantity } = item;
+                        return(
+                        <div key={getCartItemKey(item)} className="flex items-center gap-3.5">
                             <div className="relative w-16 h-16 shrink-0">
                                 <img
                                     src={product.image}
@@ -57,6 +59,7 @@ export default function OrderSummary({
 
                             <div className="grow min-w-0">
                                 <h4 className="text-[14px] font-bold text-[#1f2937] truncate">{product.name}</h4>
+                                {item.variantName && (<p>{item.variantName}</p>)}
                                 <p className="text-[12px] text-[#9ca3af] italic truncate mt-0.5">
                                     {product.scientificName}
                                 </p>
@@ -65,14 +68,15 @@ export default function OrderSummary({
 
                             <div className="text-right shrink-0">
                                 <span className="block font-bold text-[14px] text-[#1f2937]">
-                                    {formatPrice(product.price * quantity)}
+                                    {formatPrice(getCartItemPrice(item) * quantity)}
                                 </span>
                                 <span className="block text-[12px] text-[#9ca3af] mt-0.5">
-                                    {formatPrice(product.price)}/cây
+                                    {formatPrice(getCartItemPrice(item))}/cây
                                 </span>
                             </div>
                         </div>
-                    ))}
+                    );
+                    })}
                 </div>
 
                 <div className="my-5">

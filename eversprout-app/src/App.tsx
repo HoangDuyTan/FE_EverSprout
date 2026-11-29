@@ -14,6 +14,7 @@ import ProductDetailPage from "./pages/products/ProductDetailPage";
 import FavoritesPage from "./pages/favorites/FavoritesPage";
 import PaymentPage from "./pages/payment/PaymentPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
+import CategoryPage from "./pages/categories/CategoryPage";
 
 import "./styles/globals.css";
 
@@ -29,6 +30,7 @@ function App() {
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
                 <Route path="/products" element={<ProductListingPage/>} />
+                <Route path="/categories" element={<CategoryPage />} />
                 <Route path="/products/:id" element={<ProductDetailPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/favorites" element={<FavoritesPage />} />

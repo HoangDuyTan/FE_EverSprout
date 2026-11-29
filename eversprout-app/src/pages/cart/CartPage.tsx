@@ -5,6 +5,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import {getProducts} from "../../service/productService";
 import type {Product} from "../../data/products";
+import { useNavigate } from "react-router-dom";
 import {getCart, saveCart, formatPrice,addProductToCart,getCartItemKey,getCartItemPrice} from "../../data/cart";
 import type {CartItem as CartItemType} from "../../data/cart";
 import CartItem from "./components/CartItem";
@@ -15,6 +16,7 @@ import "../../styles/pages/cart/cart.css";
 function CartPage() {
     // state qlý Cart
     const [cart, setCart] = useState<CartItemType[]>(getCart);
+    const navigate = useNavigate();
 
     // state qlý voucher
     const [coupon, setCoupon] = useState("");
@@ -145,9 +147,15 @@ function CartPage() {
         setMessage("Đã tạo giỏ hàng mẫu để kiểm thử.");
     }
 
+
     function checkout() {
-        alert("Chức năng thanh toán chưa được xây dựng.\n" + "Tổng thanh toán: " + formatPrice(total));
+        if (cart.length === 0) {
+            setMessage("Giỏ hàng đang trống.");
+            return;
+        }
+        navigate("/payment");
     }
+
 
     return (
         <>

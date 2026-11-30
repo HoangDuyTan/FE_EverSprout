@@ -1,5 +1,5 @@
 import "../../styles/layout/header.css";
-import {Heart, Bell, ShoppingCart} from "lucide-react";
+import {Heart, Bell, ShoppingCart, User} from "lucide-react";
 import {Link, useNavigate} from "react-router-dom";
 import {FormEvent, useEffect, useState} from "react";
 import {getCart} from "../../data/cart";
@@ -75,6 +75,9 @@ export default function Header() {
                         {cartCount > 0 && (
                             <span className="cart-badge"> {cartCount > 99 ? "99+" : cartCount} </span>
                         )}
+                    </Link>
+                    <Link to="/profile" className="icon-btn" title="Tài khoản">
+                        <User size={20}/>
                     </Link>
                     <button className="account">
                         <Link to="/login">Đăng nhập</Link>

@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {useNavigate} from "react-router-dom";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -13,6 +14,7 @@ import CartRecommendations from "./components/CartRecommendations";
 import "../../styles/pages/cart/cart.css";
 
 function CartPage() {
+    const navigate = useNavigate();
     // state qlý Cart
     const [cart, setCart] = useState<CartItemType[]>(getCart);
 
@@ -128,7 +130,7 @@ function CartPage() {
     }
 
     function checkout() {
-        alert("Chức năng thanh toán chưa được xây dựng.\n" + "Tổng thanh toán: " + formatPrice(total));
+        navigate("/payment");
     }
 
     return (

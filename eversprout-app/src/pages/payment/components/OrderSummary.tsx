@@ -1,6 +1,5 @@
-import { CircleCheck, Lock, ShieldCheck, Tag } from "lucide-react";
 import type { CartItem } from "../../../data/cart";
-import { formatPrice } from "../../../data/cart";
+import { formatPrice, getCartItemKey, getCartItemPrice } from "../../../data/cart";
 
 interface OrderSummaryProps {
     items: CartItem[];
@@ -32,65 +31,61 @@ export default function OrderSummary({
     onToggleAgreed
 }: OrderSummaryProps) {
     return (
-        <aside className="lg:sticky lg:top-6 min-w-0">
-            <div className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-7 shadow-sm">
-                <div className="flex items-center justify-between mb-5">
-                    <h3 className="font-bold text-[18px] text-[#1f2937]">Tóm tắt đơn hàng</h3>
-                    <span className="px-3 py-1 bg-[#f1f5f9] text-[#475569] text-[12px] font-semibold rounded-full">
-                        {items.length} mặt hàng
-                    </span>
+        <aside className="lg:sticky lg:top-[150px] min-w-0">
+            <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="font-bold text-[17px] text-[#1f2937]">Tóm tắt đơn hàng</h2>
+                    <span className="text-[13px] text-[#6b7280]">{items.length} sản phẩm</span>
                 </div>
+                <div className="h-px bg-[#e5e7eb] mb-4" />
 
-                <div className="flex flex-col gap-4">
-                    {items.map(({ product, quantity }) => (
-                        <div key={product.id} className="flex items-center gap-3.5">
-                            <div className="relative w-16 h-16 shrink-0">
+                <div className="flex flex-col gap-3.5">
+                    {items.map((item) => {
+                        const unitPrice = getCartItemPrice(item);
+                        const detail = item.variantName || item.product.propagation;
+                        return (
+                            <div key={getCartItemKey(item)} className="flex items-center gap-3">
                                 <img
-                                    src={product.image}
-                                    alt={product.name}
-                                    className="w-16 h-16 rounded-xl object-cover"
+                                    src={item.product.image}
+                                    alt={item.product.name}
+                                    className="w-14 h-14 rounded-lg object-cover border border-solid border-[#e5e7eb] shrink-0"
                                 />
-                                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#197a35] text-white text-[11px] font-bold rounded-full flex items-center justify-center shadow-sm">
-                                    {quantity}
-                                </span>
-                            </div>
 
-                            <div className="grow min-w-0">
-                                <h4 className="text-[14px] font-bold text-[#1f2937] truncate">{product.name}</h4>
-                                <p className="text-[12px] text-[#9ca3af] italic truncate mt-0.5">
-                                    {product.scientificName}
-                                </p>
-                                <p className="text-[12px] text-[#4b5563] mt-0.5">{product.propagation}</p>
-                            </div>
+                                <div className="grow min-w-0">
+                                    <h3 className="text-[14px] font-semibold text-[#1f2937] truncate">
+                                        {item.product.name}
+                                    </h3>
+                                    <p className="text-[12.5px] text-[#6b7280] truncate mt-0.5">
+                                        {detail} · SL: {item.quantity}
+                                    </p>
+                                </div>
 
-                            <div className="text-right shrink-0">
-                                <span className="block font-bold text-[14px] text-[#1f2937]">
-                                    {formatPrice(product.price * quantity)}
-                                </span>
-                                <span className="block text-[12px] text-[#9ca3af] mt-0.5">
-                                    {formatPrice(product.price)}/cây
-                                </span>
+                                <div className="text-right shrink-0">
+                                    <span className="block font-semibold text-[14px] text-[#1f2937]">
+                                        {formatPrice(unitPrice * item.quantity)}
+                                    </span>
+                                    <span className="block text-[12px] text-[#9ca3af] mt-0.5">
+                                        {formatPrice(unitPrice)}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
 
-                <div className="my-5">
+                <div className="my-4">
                     {appliedCoupon ? (
-                        <div className="flex items-center justify-between gap-2 px-3.5 py-3 bg-[#f1f6fc] rounded-xl text-[13px]">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <Tag size={15} className="text-[#197a35] shrink-0" />
-                                <div className="truncate">
-                                    <span className="font-bold text-[#1f2937]">{appliedCoupon}</span>
-                                    <span className="text-[#6b7280]"> (-10% đơn hàng)</span>
-                                </div>
+                        <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-[#f8fbf8] border border-solid border-[#c5e5cd] rounded-lg text-[13px]">
+                            <div className="truncate">
+                                <span className="font-semibold text-[#197a35]">{appliedCoupon}</span>
+                                <span className="text-[#4b5563]"> (giảm 10%)</span>
                             </div>
                             <button
                                 type="button"
                                 onClick={onRemoveCoupon}
-                                className="text-[12px] font-semibold px-2.5 py-1 bg-white hover:bg-[#e8f5e9] text-[#197a35] border border-solid border-[#c5e5cd] rounded-lg shrink-0 transition"
+                                className="text-[12px] font-medium text-[#6b7280] hover:text-[#dc2626] bg-transparent border-0 p-0 cursor-pointer shrink-0"
                             >
-                                Đã áp dụng
+                                Bỏ áp dụng
                             </button>
                         </div>
                     ) : (
@@ -100,12 +95,12 @@ export default function OrderSummary({
                                 placeholder="Nhập mã giảm giá (MAMXANH10)"
                                 value={couponInput}
                                 onChange={(e) => onCouponInputChange(e.target.value)}
-                                className="grow h-[42px] px-3.5 bg-[#f5f7fb] border border-solid border-[#e2e8f0] rounded-xl text-[13px] uppercase focus:bg-white focus:border-[#197a35] outline-none"
+                                className="grow h-[40px] px-3 bg-white border border-solid border-[#d1d5db] rounded-lg text-[13px] uppercase focus:border-[#197a35] outline-none"
                             />
                             <button
                                 type="button"
                                 onClick={onApplyCoupon}
-                                className="h-[42px] px-4 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 text-[13px] font-semibold rounded-xl shrink-0 transition"
+                                className="h-[40px] px-4 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 text-[13px] font-semibold rounded-lg shrink-0 transition cursor-pointer"
                             >
                                 Áp dụng
                             </button>
@@ -113,37 +108,32 @@ export default function OrderSummary({
                     )}
                 </div>
 
-                <div className="h-px bg-[#edf2f7] mb-4" />
+                <div className="h-px bg-[#e5e7eb] mb-4" />
 
-                <div className="flex flex-col gap-3 text-[14px]">
+                <div className="flex flex-col gap-2.5 text-[14px]">
                     <div className="flex justify-between items-center text-[#4b5563]">
-                        <span>Tạm tính:</span>
+                        <span>Tạm tính</span>
                         <span className="font-semibold text-[#1f2937]">{formatPrice(subtotal)}</span>
                     </div>
 
                     <div className="flex justify-between items-center text-[#4b5563]">
-                        <span>Giảm giá {appliedCoupon ? `(${appliedCoupon})` : ""}:</span>
+                        <span>Giảm giá {appliedCoupon ? `(${appliedCoupon})` : ""}</span>
                         <span className="font-semibold text-[#197a35]">-{formatPrice(discount)}</span>
                     </div>
 
                     <div className="flex justify-between items-center text-[#4b5563]">
-                        <span>Phí vận chuyển:</span>
-                        <span className="font-semibold text-[#197a35]">
-                            {shippingFee === 0 ? "0đ (Freeship)" : formatPrice(shippingFee)}
+                        <span>Phí vận chuyển</span>
+                        <span className="font-semibold text-[#1f2937]">
+                            {shippingFee === 0 ? "Miễn phí" : formatPrice(shippingFee)}
                         </span>
                     </div>
                 </div>
 
-                <div className="h-px bg-[#edf2f7] my-4" />
+                <div className="h-px bg-[#e5e7eb] my-4" />
 
-                <div className="pb-1 flex justify-between items-start gap-3">
-                    <div>
-                        <span className="block font-bold text-[16px] text-[#1f2937]">Tổng thanh toán:</span>
-                        <span className="block text-[12px] text-[#9ca3af] mt-0.5">(Đã bao gồm VAT)</span>
-                    </div>
-                    <span className="text-[26px] leading-none font-extrabold text-[#197a35]">
-                        {formatPrice(total)}
-                    </span>
+                <div className="flex justify-between items-baseline gap-3">
+                    <span className="font-bold text-[15px] text-[#1f2937]">Tổng thanh toán</span>
+                    <span className="text-[22px] font-bold text-[#197a35]">{formatPrice(total)}</span>
                 </div>
 
                 <label className="flex items-start gap-2.5 mt-4 text-[13px] leading-relaxed text-[#4b5563] cursor-pointer">
@@ -153,33 +143,15 @@ export default function OrderSummary({
                         onChange={(e) => onToggleAgreed(e.target.checked)}
                         className="w-4 h-4 mt-0.5 shrink-0 accent-[#197a35] cursor-pointer"
                     />
-                    <span>
-                        Tôi đồng ý với <strong className="text-[#1f2937]">điều khoản mua hàng</strong> và{" "}
-                        <strong className="text-[#1f2937]">chính sách đổi trả</strong> của EverSprout.
-                    </span>
+                    <span>Tôi đồng ý với điều khoản mua hàng và chính sách đổi trả của EverSprout.</span>
                 </label>
 
                 <button
                     type="submit"
-                    className="w-full h-[50px] mt-5 px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 font-bold text-[15px] rounded-xl flex items-center justify-center gap-2.5 shadow-sm transition"
+                    className="w-full h-[46px] mt-5 px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 font-semibold text-[15px] rounded-lg transition cursor-pointer"
                 >
-                    <Lock size={17} />
-                    <span>Đặt hàng ngay ({formatPrice(total)})</span>
+                    Đặt hàng ({formatPrice(total)})
                 </button>
-
-                <div className="grid grid-cols-2 gap-3 mt-5">
-                    <div className="p-3.5 rounded-xl bg-[#f6f9fc] text-center flex flex-col items-center">
-                        <CircleCheck size={18} className="text-[#197a35] mb-1.5" />
-                        <h5 className="font-bold text-[12px] text-[#1f2937]">Bảo hành 7 ngày</h5>
-                        <p className="text-[11px] text-[#6b7280] mt-0.5">1 đổi 1 nếu cây hư héo</p>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-[#f6f9fc] text-center flex flex-col items-center">
-                        <ShieldCheck size={18} className="text-[#197a35] mb-1.5" />
-                        <h5 className="font-bold text-[12px] text-[#1f2937]">Kỹ thuật viên 1:1</h5>
-                        <p className="text-[11px] text-[#6b7280] mt-0.5">Hướng dẫn trồng & chăm sóc</p>
-                    </div>
-                </div>
             </div>
         </aside>
     );

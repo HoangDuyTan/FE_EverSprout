@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, Home, User } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -36,25 +35,22 @@ export default function ProfilePage() {
             <Header />
             <Navbar />
 
-            <div className="w-full bg-[#f8faf9] border-0 border-b border-solid border-[#e5e7eb]">
-                <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 py-3.5 flex items-center gap-2.5 text-[13px] text-[#6b7280]">
-                    <Link to="/" className="inline-flex items-center gap-1.5 text-[#6b7280] hover:text-[#197a35]">
-                        <Home size={15} />
-                        <span>Trang chủ</span>
-                    </Link>
-                    <ChevronRight size={14} className="text-[#9ca3af]" />
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#197a35]">
-                        <User size={15} />
-                        <span>Tài khoản</span>
-                    </span>
-                    <ChevronRight size={14} className="text-[#9ca3af]" />
-                    <span className="text-[#4b5563]">{tabTitle[activeTab]}</span>
-                </div>
-            </div>
-
-            <main className="w-full bg-[#f5f8f6] pt-8 pb-20 -mb-[60px]">
+            <main className="w-full bg-[#f5f8ff] pt-7 pb-20 -mb-[60px]">
                 <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-7 xl:gap-8 items-start">
+                    <div className="pb-6">
+                        <div className="flex items-center gap-1.5 text-[13px] text-[#6b7280] mb-1.5">
+                            <Link to="/" className="text-[#6b7280] hover:text-[#197a35]">
+                                Trang chủ
+                            </Link>
+                            <span>/</span>
+                            <span>Tài khoản</span>
+                            <span>/</span>
+                            <span className="text-[#1f2937] font-medium">{tabTitle[activeTab]}</span>
+                        </div>
+                        <h1 className="text-[24px] font-bold text-[#1f2937]">Tài khoản của tôi</h1>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 items-start">
                         <ProfileSidebar
                             fullName={profile.fullName}
                             email={profile.email}

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Package } from "lucide-react";
 import { products } from "../../../data/products";
 import { formatPrice } from "../../../data/cart";
 
@@ -64,15 +63,14 @@ export default function OrdersTab() {
         filter === "all" ? sampleOrders : sampleOrders.filter((order) => order.status === filter);
 
     return (
-        <section className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <div className="pb-5 mb-5 border-b border-solid border-[#f1f5f9]">
-                <h2 className="text-[19px] font-bold text-[#1f2937]">Đơn hàng của tôi</h2>
-                <p className="text-[13px] text-[#6b7280] mt-1">
-                    Theo dõi trạng thái giao cây giống và lịch sử mua hàng.
-                </p>
-            </div>
+        <section className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
+            <h2 className="text-[18px] font-bold text-[#1f2937]">Đơn hàng của tôi</h2>
+            <p className="text-[13px] text-[#6b7280] mt-1 mb-4">
+                Theo dõi trạng thái đơn hàng và lịch sử mua cây giống.
+            </p>
+            <div className="h-px bg-[#e5e7eb] mb-5" />
 
-            <div className="flex items-center gap-2 flex-wrap mb-6">
+            <div className="flex items-center gap-2 flex-wrap mb-5">
                 {[
                     { key: "all", label: "Tất cả" },
                     { key: "shipping", label: "Đang giao" },
@@ -83,10 +81,10 @@ export default function OrdersTab() {
                         key={tab.key}
                         type="button"
                         onClick={() => setFilter(tab.key as OrderStatus)}
-                        className={`h-[36px] px-4 rounded-full border border-solid text-[13px] font-semibold transition ${
+                        className={`h-[36px] px-3.5 rounded-lg border border-solid text-[13px] font-medium transition cursor-pointer ${
                             filter === tab.key
                                 ? "bg-[#197a35] border-[#197a35] text-white"
-                                : "bg-white border-[#e5e7eb] text-[#4b5563] hover:border-[#197a35] hover:text-[#197a35]"
+                                : "bg-white border-[#d1d5db] text-[#4b5563] hover:border-[#197a35] hover:text-[#197a35]"
                         }`}
                     >
                         {tab.label}
@@ -95,9 +93,8 @@ export default function OrdersTab() {
             </div>
 
             {filteredOrders.length === 0 ? (
-                <div className="py-12 text-center text-[#6b7280]">
-                    <Package size={36} className="mx-auto mb-2.5 text-[#9ca3af]" />
-                    <p className="text-[14px]">Chưa có đơn hàng nào ở trạng thái này.</p>
+                <div className="py-10 text-center text-[#6b7280] text-[14px]">
+                    Chưa có đơn hàng nào ở trạng thái này.
                 </div>
             ) : (
                 <div className="flex flex-col gap-4">
@@ -106,30 +103,32 @@ export default function OrdersTab() {
                         return (
                             <div
                                 key={order.code}
-                                className="border border-solid border-[#e5e7eb] rounded-xl p-4 sm:p-5 flex flex-col gap-4"
+                                className="border border-solid border-[#e5e7eb] rounded-lg p-4 flex flex-col gap-3.5"
                             >
-                                <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-solid border-[#f1f5f9]">
+                                <div className="flex items-center justify-between flex-wrap gap-2">
                                     <div className="flex items-center gap-3 text-[13px]">
                                         <span className="font-mono font-bold text-[#1f2937]">#{order.code}</span>
-                                        <span className="text-[#9ca3af]">{order.date}</span>
+                                        <span className="text-[#6b7280]">{order.date}</span>
                                     </div>
-                                    <span className={`px-3 py-1 rounded-full text-[12px] font-semibold ${badge.className}`}>
+                                    <span className={`px-2.5 py-0.5 rounded text-[12px] font-semibold ${badge.className}`}>
                                         {badge.text}
                                     </span>
                                 </div>
 
+                                <div className="h-px bg-[#e5e7eb]" />
+
                                 <div className="flex flex-col gap-3">
                                     {order.items.map((item) => (
-                                        <div key={item.name} className="flex items-center gap-3.5">
+                                        <div key={item.name} className="flex items-center gap-3">
                                             <img
                                                 src={item.image}
                                                 alt={item.name}
-                                                className="w-13 h-13 rounded-lg object-cover border border-solid border-[#e5e7eb] shrink-0"
+                                                className="w-12 h-12 rounded-lg object-cover border border-solid border-[#e5e7eb] shrink-0"
                                             />
                                             <div className="grow min-w-0">
-                                                <h4 className="text-[14px] font-semibold text-[#1f2937] truncate">
+                                                <h3 className="text-[14px] font-semibold text-[#1f2937] truncate">
                                                     {item.name}
-                                                </h4>
+                                                </h3>
                                                 <span className="text-[12.5px] text-[#6b7280]">
                                                     Số lượng: {item.quantity}
                                                 </span>
@@ -141,17 +140,19 @@ export default function OrdersTab() {
                                     ))}
                                 </div>
 
-                                <div className="pt-3 border-t border-solid border-[#f1f5f9] flex items-center justify-between flex-wrap gap-3">
+                                <div className="h-px bg-[#e5e7eb]" />
+
+                                <div className="flex items-center justify-between flex-wrap gap-3">
                                     <div className="text-[14px]">
                                         <span className="text-[#6b7280]">Tổng cộng: </span>
-                                        <strong className="text-[16px] text-[#197a35]">{formatPrice(order.total)}</strong>
+                                        <strong className="text-[15.5px] text-[#197a35]">{formatPrice(order.total)}</strong>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => navigate("/payment")}
-                                        className="h-[38px] px-4 bg-[#e8f5e9] hover:bg-[#197a35] text-[#197a35] hover:text-white border-0 rounded-lg text-[13px] font-semibold transition"
+                                        className="h-[36px] px-4 bg-[#e8f5e9] hover:bg-[#197a35] text-[#197a35] hover:text-white border-0 rounded-lg text-[13px] font-semibold transition cursor-pointer"
                                     >
-                                        Mua lại đơn này
+                                        Mua lại
                                     </button>
                                 </div>
                             </div>

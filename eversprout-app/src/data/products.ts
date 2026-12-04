@@ -5,11 +5,14 @@ export interface ProductVariant {
     price: number;
 }
 
+export type CategoryGroupId = "fruit" | "vegetables" | "ornamental" | "herbs" | "soil" | "tools";
+
 export interface Product {
     id: number;
     name: string;
     scientificName: string;
     category: string;
+    categoryGroup: CategoryGroupId;
     origin: string;
     price: number;
     oldPrice: number;

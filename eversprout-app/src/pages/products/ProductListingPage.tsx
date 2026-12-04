@@ -21,6 +21,7 @@ export default function ProductListingPage() {
     const [searchParams, setSearchParams] = useSearchParams();
     const searchParam = searchParams.get("search") || "";
     const categoryParam = searchParams.get("category") || "";
+    const groupParam = searchParams.get("group") || "";
 
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
@@ -56,10 +57,14 @@ export default function ProductListingPage() {
         }
 
         setCurrentPage(1);
-    }, [searchParam, categoryParam]);
+    }, [searchParam, categoryParam, groupParam]);
 
     const filteredProducts = useMemo(() => {
         let res = [...products];
+
+        if (groupParam) {
+            res = res.filter((product) => product.categoryGroup === groupParam);
+        }
 
         if (searchTerm.trim()) {
             const keyword = searchTerm.toLowerCase();
@@ -132,6 +137,7 @@ export default function ProductListingPage() {
         return res;
     }, [
         products,
+        groupParam,
         searchTerm,
         selectedCategories,
         priceRange,

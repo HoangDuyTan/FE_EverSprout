@@ -3,6 +3,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import CategoryHero from "./components/CategoryHero";
 import GrowingSpaceSection from "./components/GrowingSpaceSection";
+import CategoryGrid from "./components/CategoryGrid";
 
 import "../../styles/pages/categories/category-page.css";
 
@@ -16,6 +17,7 @@ export default function CategoryPage() {
                 <div className="container">
                     <CategoryHero />
                     <GrowingSpaceSection />
+                    <CategoryGrid />
                 </div>
             </main>
 

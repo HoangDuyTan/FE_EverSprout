@@ -20,15 +20,27 @@ export default function CategoryGroupCard({ group, products }: Props) {
                 <div className="category-group-icon">
                     <Icon size={24} />
                 </div>
-                <div>
-                    <small> {group.subtitle} · {groupProducts.length} sản phẩm </small>
+                <div className="category-group-title">
+                    <div className="category-group-labels">
+                        <span>{groupProducts.length} sản phẩm</span>
+                        <small>{group.subtitle}</small>
+                    </div>
                     <h3>{group.title}</h3>
                 </div>
             </div>
+
             <div className="category-group-image">
-                {image ? (<img src={image} alt={group.title} />)  : (<span>Chưa có hình ảnh</span>)}
+                {image ? (
+                    <>
+                        <img src={image} alt={group.title} loading="lazy"/>
+                        <span className="category-group-image-label">  {group.subtitle}</span>
+                    </>
+                ):( <span className="category-group-image-empty"> Chưa có hình ảnh </span> )}
             </div>
-            <p>{group.description}</p>
+
+            <p className="category-group-description">
+                {group.description}
+            </p>
             <div className="category-group-tags">
                 {groupProducts.slice(0, 4).map((product) => (
                     <span key={product.id}>{product.name}</span>

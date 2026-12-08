@@ -1,5 +1,5 @@
-import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {FormEvent, useState} from "react";
+import {Link, useNavigate} from "react-router-dom";
 import {
     AlertCircle,
     ArrowRight,
@@ -16,6 +16,7 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
+import {getUsers, createUser} from "../../service/userService";
 
 export default function RegisterPage() {
     const navigate = useNavigate();
@@ -27,9 +28,10 @@ export default function RegisterPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [agreePolicy, setAgreePolicy] = useState(true);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
         setSuccessMessage("");
@@ -64,19 +66,45 @@ export default function RegisterPage() {
             return;
         }
 
-        setSuccessMessage(
-            "Đăng ký thành viên thành công! Mã ưu đãi 10% (EVERSPROUT10) đã được lưu vào tài khoản của bạn."
-        );
+        setLoading(true);
+        try {
+            const users = await getUsers();
+            const emailExists = users.some((user) => user.email.toLowerCase() === email.trim().toLowerCase());
+            const phoneExists = users.some((user) => user.phone === phone.trim());
 
-        setTimeout(() => {
-            navigate("/login");
-        }, 1600);
+            if (emailExists) {
+                setError("Email này đã được đăng ký.");
+                return;
+            }
+
+            if (phoneExists) {
+                setError("Số điện thoại này đã được đăng ký.");
+                return;
+            }
+
+            await createUser(
+                fullName.trim(),
+                email.trim().toLowerCase(),
+                phone.trim(),
+                password
+            );
+
+            setSuccessMessage("Đăng ký thành công! Đang chuyển đến trang đăng nhập...");
+            setTimeout(() => {
+                navigate("/login");
+            }, 1600);
+
+        } catch {
+            setError("Không thể đăng ký tài khoản. Vui lòng thử lại.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <>
-            <Header />
-            <Navbar />
+            <Header/>
+            <Navbar/>
             <main className="auth-page">
                 <div className="container">
                     <div className="auth-container">
@@ -92,25 +120,26 @@ export default function RegisterPage() {
 
                             <div className="auth-header">
                                 <span className="auth-header-eyebrow">
-                                    <Leaf size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                                    <Leaf size={14} style={{display: "inline", verticalAlign: "-2px", marginRight: 4}}/>
                                     Cộng đồng yêu cây xanh EverSprout
                                 </span>
                                 <h1>Tạo tài khoản mới</h1>
                                 <p>
-                                    Nhận ngay mã giảm 10% cho đơn cây giống đầu tiên và cẩm nang kỹ thuật ươm trồng chuẩn F1.
+                                    Nhận ngay mã giảm 10% cho đơn cây giống đầu tiên và cẩm nang kỹ thuật ươm trồng
+                                    chuẩn F1.
                                 </p>
                             </div>
 
                             {error && (
                                 <div className="auth-alert error" role="alert">
-                                    <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                                    <AlertCircle size={18} style={{flexShrink: 0, marginTop: 1}}/>
                                     <span>{error}</span>
                                 </div>
                             )}
 
                             {successMessage && (
                                 <div className="auth-alert success" role="status">
-                                    <CircleCheck size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                                    <CircleCheck size={18} style={{flexShrink: 0, marginTop: 1}}/>
                                     <span>{successMessage}</span>
                                 </div>
                             )}
@@ -125,7 +154,7 @@ export default function RegisterPage() {
                                         </label>
                                         <div className="auth-input-wrapper">
                                             <span className="auth-input-icon">
-                                                <User size={18} />
+                                                <User size={18}/>
                                             </span>
                                             <input
                                                 id="register-fullname"
@@ -146,7 +175,7 @@ export default function RegisterPage() {
                                         </label>
                                         <div className="auth-input-wrapper">
                                             <span className="auth-input-icon">
-                                                <Phone size={18} />
+                                                <Phone size={18}/>
                                             </span>
                                             <input
                                                 id="register-phone"
@@ -168,7 +197,7 @@ export default function RegisterPage() {
                                     </label>
                                     <div className="auth-input-wrapper">
                                         <span className="auth-input-icon">
-                                            <Mail size={18} />
+                                            <Mail size={18}/>
                                         </span>
                                         <input
                                             id="register-email"
@@ -190,7 +219,7 @@ export default function RegisterPage() {
                                         </label>
                                         <div className="auth-input-wrapper">
                                             <span className="auth-input-icon">
-                                                <Lock size={18} />
+                                                <Lock size={18}/>
                                             </span>
                                             <input
                                                 id="register-password"
@@ -206,7 +235,7 @@ export default function RegisterPage() {
                                                 onClick={() => setShowPassword((prev) => !prev)}
                                                 aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                                             >
-                                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                                             </button>
                                         </div>
                                     </div>
@@ -219,7 +248,7 @@ export default function RegisterPage() {
                                         </label>
                                         <div className="auth-input-wrapper">
                                             <span className="auth-input-icon">
-                                                <Lock size={18} />
+                                                <Lock size={18}/>
                                             </span>
                                             <input
                                                 id="register-confirm-password"
@@ -245,9 +274,9 @@ export default function RegisterPage() {
                                     </span>
                                 </label>
 
-                                <button type="submit" className="auth-submit-btn">
-                                    <span>Đăng ký & Nhận ưu đãi 10%</span>
-                                    <ArrowRight size={18} />
+                                <button type="submit" className="auth-submit-btn" disabled={loading}>
+                                    <span>{loading ? "Đang đăng ký..." : "Đăng ký & Nhận ưu đãi 10%"}</span>
+                                    <ArrowRight size={18}/>
                                 </button>
                             </form>
 
@@ -259,7 +288,7 @@ export default function RegisterPage() {
                     </div>
                 </div>
             </main>
-            <Footer />
+            <Footer/>
         </>
     );
 }

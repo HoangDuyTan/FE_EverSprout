@@ -259,5 +259,17 @@
       "location": "Đồng Nai"
     }
   ],
-  "contacts": []
+  "contacts": [],
+  "users": [
+    {
+      "fullName": "Hoàng Duy Tân",
+      "email": "hoang@gmail",
+      "phone": "0987654321",
+      "password": "123456",
+      "birthday": "2005-04-13",
+      "gender": "male",
+      "id": 1
+    }
+  ],
+  "addresses": []
 }

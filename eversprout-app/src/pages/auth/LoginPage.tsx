@@ -14,6 +14,7 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
+import {getUsers} from "../../service/userService";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -22,33 +23,54 @@ export default function LoginPage() {
     const [rememberMe, setRememberMe] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
         setSuccessMessage("");
 
         const trimmed = identifier.trim();
+
         if (!trimmed) {
-            setError("Vui lòng nhập địa chỉ Email hoặc Số điện thoại đã đăng ký tại EverSprout.");
+            setError("Vui lòng nhập Email hoặc Số điện thoại.");
             return;
         }
 
-        if (password.length < 6) {
-            setError("Mật khẩu phải có ít nhất 6 ký tự.");
+        if (!password) {
+            setError("Vui lòng nhập mật khẩu.");
             return;
         }
 
-        localStorage.setItem("eversprout-logged-in", "true");
+        setLoading(true);
+        try {
+            const users = await getUsers();
 
-        setSuccessMessage(
-            "Đăng nhập thành công! Chào mừng bạn trở lại vườn ươm EverSprout. Đang chuyển về trang chủ..."
-        );
+            const user = users.find((item) =>
+                item.email.toLowerCase() === trimmed.toLowerCase() ||
+                item.phone === trimmed
+            );
 
-        setTimeout(() => {
-            navigate("/");
-        }, 1400);
+            if (!user || user.password !== password) {
+                setError("Email/Số điện thoại hoặc mật khẩu không đúng.");
+                return;
+            }
+
+            localStorage.setItem("eversprout-user-id", String(user.id));
+            localStorage.setItem("eversprout-logged-in", "true");
+
+            setSuccessMessage("Đăng nhập thành công! Đang chuyển về trang chủ...");
+
+            setTimeout(() => {
+                navigate("/");
+            }, 1400);
+
+        } catch {
+            setError("Không thể kết nối đến server. Vui lòng thử lại.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -159,9 +181,9 @@ export default function LoginPage() {
                                     </Link>
                                 </div>
 
-                                <button type="submit" className="auth-submit-btn">
-                                    <span>Đăng nhập vào vườn</span>
-                                    <ArrowRight size={18} />
+                                <button type="submit" className="auth-submit-btn" disabled={loading}>
+                                    <span>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</span>
+                                    <ArrowRight size={18}/>
                                 </button>
                             </form>
 

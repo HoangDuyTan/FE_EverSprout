@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Lock } from "lucide-react";
+import {changePassword} from "../../../service/userService";
 
 export default function ChangePasswordTab() {
     const [currentPassword, setCurrentPassword] = useState("");
@@ -7,12 +8,13 @@ export default function ChangePasswordTab() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState("");
 
     const inputClass =
         "w-full h-[46px] pl-10 pr-11 bg-[#f5f7fb] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setError("");
         setSuccess("");
@@ -21,23 +23,49 @@ export default function ChangePasswordTab() {
             setError("Vui lòng nhập mật khẩu hiện tại.");
             return;
         }
+
         if (newPassword.length < 6) {
-            setError("Mật khẩu mới phải có từ 6 ký tự trở lên.");
+            setError("Mật khẩu mới phải có ít nhất 6 ký tự.");
             return;
         }
+
         if (newPassword === currentPassword) {
             setError("Mật khẩu mới phải khác mật khẩu hiện tại.");
             return;
         }
+
         if (newPassword !== confirmPassword) {
-            setError("Mật khẩu xác nhận không trùng khớp.");
+            setError("Mật khẩu xác nhận không khớp.");
             return;
         }
 
-        setSuccess("Đổi mật khẩu thành công.");
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
+        const id = Number(localStorage.getItem("eversprout-user-id"));
+
+        if (!id) {
+            setError("Vui lòng đăng nhập lại.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const success = await changePassword(id, currentPassword, newPassword);
+
+            if (!success) {
+                setError("Mật khẩu hiện tại không đúng.");
+                return;
+            }
+
+            setSuccess("Đổi mật khẩu thành công!");
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+
+        } catch {
+            setError("Không thể đổi mật khẩu. Vui lòng thử lại.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -127,9 +155,10 @@ export default function ChangePasswordTab() {
                 <div className="pt-2">
                     <button
                         type="submit"
-                        className="h-[46px] px-6 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-xl font-semibold text-[14px] transition"
+                        disabled={loading}
+                        className="h-[46px] px-6 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-xl font-semibold text-[14px] transition disabled:opacity-60"
                     >
-                        Cập nhật mật khẩu
+                        {loading ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
                     </button>
                 </div>
             </form>

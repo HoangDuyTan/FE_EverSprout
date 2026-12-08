@@ -5,6 +5,8 @@ import CategoryHero from "./components/CategoryHero";
 import GrowingSpaceSection from "./components/GrowingSpaceSection";
 import CategoryGrid from "./components/CategoryGrid";
 import SeasonalBanner from "./components/SeasonalBanner";
+import QualityCommitments from "./components/QualityCommitments";
+import CategoryConsultation from "./components/CategoryConsultation";
 
 import "../../styles/pages/categories/category-page.css";
 
@@ -20,6 +22,8 @@ export default function CategoryPage() {
                     <GrowingSpaceSection />
                     <CategoryGrid />
                     <SeasonalBanner />
+                    <QualityCommitments />
+                    <CategoryConsultation />
                 </div>
             </main>
 

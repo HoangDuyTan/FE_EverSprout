@@ -60,7 +60,10 @@ export default function ProfilePage() {
                             email={profile.email}
                             activeTab={activeTab}
                             onSelectTab={setActiveTab}
-                            onLogout={() => navigate("/login")}
+                            onLogout={() => {
+                                localStorage.removeItem("eversprout-logged-in");
+                                navigate("/login");
+                            }}
                         />
 
                         <div className="min-w-0">

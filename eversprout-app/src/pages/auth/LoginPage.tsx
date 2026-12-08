@@ -40,6 +40,8 @@ export default function LoginPage() {
             return;
         }
 
+        localStorage.setItem("eversprout-logged-in", "true");
+
         setSuccessMessage(
             "Đăng nhập thành công! Chào mừng bạn trở lại vườn ươm EverSprout. Đang chuyển về trang chủ..."
         );

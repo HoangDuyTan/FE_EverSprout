@@ -111,6 +111,11 @@
     background-color: transparent;
 }
 
+.prof {
+    background-color: var(--primary-light);
+    border: 1px solid var(--primary-color)
+}
+
 .icon-btn:hover {
     color: var(--primary-color);
     background-color: var(--primary-light);

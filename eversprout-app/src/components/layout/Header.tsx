@@ -1,5 +1,5 @@
 import "../../styles/layout/header.css";
-import {Heart, Bell, ShoppingCart} from "lucide-react";
+import {Heart, Bell, ShoppingCart, User} from "lucide-react";
 import {Link, useNavigate} from "react-router-dom";
 import {FormEvent, useEffect, useState} from "react";
 import {getCart} from "../../data/cart";
@@ -10,6 +10,7 @@ export default function Header() {
     const [favoriteCount, setFavoriteCount] = useState(0);
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
+    const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
 
     useEffect(() => {
         function updateHeaderCount() {
@@ -76,9 +77,14 @@ export default function Header() {
                             <span className="cart-badge"> {cartCount > 99 ? "99+" : cartCount} </span>
                         )}
                     </Link>
-                    <button className="account">
-                        <Link to="/login">Đăng nhập</Link>
-                    </button>
+
+                    <Link
+                        to={isLoggedIn ? "/profile" : "/login"}
+                        className={isLoggedIn ? "icon-btn prof" : "account"}
+                        title={isLoggedIn ? "Tài khoản" : "Đăng nhập"}
+                    >
+                        {isLoggedIn ? <User size={20}/> : "Đăng nhập"}
+                    </Link>
                 </div>
             </div>
         </header>

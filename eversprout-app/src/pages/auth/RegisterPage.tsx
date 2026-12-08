@@ -17,6 +17,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
 import {getUsers, createUser} from "../../service/userService";
+import {isValidEmail, isValidPhone, normalizePhone, validatePassword} from "../../utils/authValidation";
 
 export default function RegisterPage() {
     const navigate = useNavigate();
@@ -26,6 +27,7 @@ export default function RegisterPage() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [agreePolicy, setAgreePolicy] = useState(true);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
@@ -36,23 +38,29 @@ export default function RegisterPage() {
         setError("");
         setSuccessMessage("");
 
-        if (!fullName.trim()) {
-            setError("Vui lòng nhập họ và tên người nhận cây giống.");
+        if (fullName.trim().length < 2) {
+            setError("Họ và tên phải có ít nhất 2 ký tự.");
             return;
         }
 
-        if (!/^[0-9+\s]{9,12}$/.test(phone.trim())) {
-            setError("Vui lòng nhập số điện thoại hợp lệ (9 - 11 chữ số) để nhà vườn liên hệ giao cây.");
+        if (!isValidPhone(phone)) {
+            setError("Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).");
             return;
         }
 
-        if (!email.includes("@")) {
-            setError("Vui lòng nhập địa chỉ Email hợp lệ để nhận cẩm nang chăm sóc và hóa đơn.");
+        if (!isValidEmail(email)) {
+            setError("Vui lòng nhập địa chỉ Email đúng định dạng (VD: a@gmail.com).");
             return;
         }
 
-        if (password.length < 6) {
-            setError("Mật khẩu phải có từ 6 ký tự trở lên.");
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            setError(passwordError);
+            return;
+        }
+
+        if (!confirmPassword) {
+            setError("Vui lòng xác nhận mật khẩu.");
             return;
         }
 
@@ -70,7 +78,7 @@ export default function RegisterPage() {
         try {
             const users = await getUsers();
             const emailExists = users.some((user) => user.email.toLowerCase() === email.trim().toLowerCase());
-            const phoneExists = users.some((user) => user.phone === phone.trim());
+            const phoneExists = users.some((user) => normalizePhone(user.phone) === normalizePhone(phone));
 
             if (emailExists) {
                 setError("Email này đã được đăng ký.");
@@ -85,7 +93,7 @@ export default function RegisterPage() {
             await createUser(
                 fullName.trim(),
                 email.trim().toLowerCase(),
-                phone.trim(),
+                normalizePhone(phone),
                 password
             );
 
@@ -161,7 +169,7 @@ export default function RegisterPage() {
                                                 type="text"
                                                 placeholder="Nguyễn Văn A"
                                                 value={fullName}
-                                                onChange={(e) => setFullName(e.target.value)}
+                                                onChange={(e) => {setFullName(e.target.value); setError("");}}
                                                 autoComplete="name"
                                             />
                                         </div>
@@ -182,7 +190,7 @@ export default function RegisterPage() {
                                                 type="tel"
                                                 placeholder="0901 234 567"
                                                 value={phone}
-                                                onChange={(e) => setPhone(e.target.value)}
+                                                onChange={(e) => {setPhone(e.target.value); setError("");}}
                                                 autoComplete="tel"
                                             />
                                         </div>
@@ -204,7 +212,7 @@ export default function RegisterPage() {
                                             type="email"
                                             placeholder="nhapemail@vidu.com (Nhận lịch nhắc chăm sóc cây)"
                                             value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
+                                            onChange={(e) => {setEmail(e.target.value); setError("");}}
                                             autoComplete="email"
                                         />
                                     </div>
@@ -226,7 +234,7 @@ export default function RegisterPage() {
                                                 type={showPassword ? "text" : "password"}
                                                 placeholder="Tối thiểu 6 ký tự"
                                                 value={password}
-                                                onChange={(e) => setPassword(e.target.value)}
+                                                onChange={(e) => {setPassword(e.target.value); setError("");}}
                                                 autoComplete="new-password"
                                             />
                                             <button
@@ -234,10 +242,12 @@ export default function RegisterPage() {
                                                 className="auth-password-toggle"
                                                 onClick={() => setShowPassword((prev) => !prev)}
                                                 aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                                aria-pressed={showPassword}
                                             >
                                                 {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                                             </button>
                                         </div>
+                                        <p className="auth-field-hint">6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
                                     </div>
 
                                     <div className="auth-field">
@@ -252,12 +262,21 @@ export default function RegisterPage() {
                                             </span>
                                             <input
                                                 id="register-confirm-password"
-                                                type={showPassword ? "text" : "password"}
+                                                type={showConfirmPassword ? "text" : "password"}
                                                 placeholder="Nhập lại mật khẩu"
                                                 value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                                onChange={(e) => {setConfirmPassword(e.target.value); setError("");}}
                                                 autoComplete="new-password"
                                             />
+                                            <button
+                                                type="button"
+                                                className="auth-password-toggle"
+                                                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                                aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                                                aria-pressed={showConfirmPassword}
+                                            >
+                                                {showConfirmPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

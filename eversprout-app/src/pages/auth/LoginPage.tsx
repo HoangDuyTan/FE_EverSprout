@@ -15,6 +15,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
 import {getUsers} from "../../service/userService";
+import {isValidEmail, isValidPhone, normalizePhone} from "../../utils/authValidation";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -38,6 +39,11 @@ export default function LoginPage() {
             return;
         }
 
+        if (!isValidEmail(trimmed) && !isValidPhone(trimmed)) {
+            setError("Email hoặc số điện thoại không đúng định dạng.");
+            return;
+        }
+
         if (!password) {
             setError("Vui lòng nhập mật khẩu.");
             return;
@@ -49,7 +55,7 @@ export default function LoginPage() {
 
             const user = users.find((item) =>
                 item.email.toLowerCase() === trimmed.toLowerCase() ||
-                item.phone === trimmed
+                normalizePhone(item.phone) === normalizePhone(trimmed)
             );
 
             if (!user || user.password !== password) {
@@ -131,7 +137,7 @@ export default function LoginPage() {
                                             type="text"
                                             placeholder="Nhập email hoặc SĐT đặt cây (VD: 0901234567)"
                                             value={identifier}
-                                            onChange={(e) => setIdentifier(e.target.value)}
+                                            onChange={(e) => {setIdentifier(e.target.value); setError("");}}
                                             autoComplete="username"
                                         />
                                     </div>
@@ -152,7 +158,7 @@ export default function LoginPage() {
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Nhập mật khẩu của bạn"
                                             value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
+                                            onChange={(e) => {setPassword(e.target.value); setError("");}}
                                             autoComplete="current-password"
                                         />
                                         <button
@@ -160,6 +166,7 @@ export default function LoginPage() {
                                             className="auth-password-toggle"
                                             onClick={() => setShowPassword((prev) => !prev)}
                                             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                            aria-pressed={showPassword}
                                         >
                                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                         </button>

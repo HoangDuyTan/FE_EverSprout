@@ -18,6 +18,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
 import {getUsers, resetPassword} from "../../service/userService";
+import {isValidEmail, isValidPhone, normalizePhone, validatePassword} from "../../utils/authValidation";
 
 type Step = 1 | 2 | 3;
 
@@ -33,7 +34,8 @@ export default function ForgotPasswordPage() {
     const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
     const [infoMessage, setInfoMessage] = useState("");
 
@@ -60,10 +62,7 @@ export default function ForgotPasswordPage() {
             return;
         }
 
-        const isEmail = trimmed.includes("@");
-        const isPhone = /^[0-9+\s]{9,12}$/.test(trimmed);
-
-        if (!isEmail && !isPhone) {
+        if (!isValidEmail(trimmed) && !isValidPhone(trimmed)) {
             setError("Định dạng Email hoặc Số điện thoại chưa hợp lệ.");
             return;
         }
@@ -76,7 +75,7 @@ export default function ForgotPasswordPage() {
             const user = users.find(
                 (item) =>
                     item.email.toLowerCase() === trimmed.toLowerCase() ||
-                    item.phone === trimmed
+                    normalizePhone(item.phone) === normalizePhone(trimmed)
             );
 
             if (!user) {
@@ -153,8 +152,14 @@ export default function ForgotPasswordPage() {
             return;
         }
 
-        if (newPassword.length < 6) {
-            setError("Mật khẩu mới phải có ít nhất 6 ký tự.");
+        const passwordError = validatePassword(newPassword);
+        if (passwordError) {
+            setError(passwordError);
+            return;
+        }
+
+        if (!confirmPassword) {
+            setError("Vui lòng nhập lại mật khẩu mới.");
             return;
         }
 
@@ -312,9 +317,10 @@ export default function ForgotPasswordPage() {
                                                 type="text"
                                                 placeholder="Nhập email hoặc số điện thoại"
                                                 value={contact}
-                                                onChange={(e) =>
-                                                    setContact(e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                    setContact(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoFocus
                                             />
                                         </div>
@@ -433,28 +439,32 @@ export default function ForgotPasswordPage() {
                                             <input
                                                 id="forgot-new-password"
                                                 type={
-                                                    showPassword ? "text" : "password"
+                                                    showNewPassword ? "text" : "password"
                                                 }
                                                 placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)"
                                                 value={newPassword}
-                                                onChange={(e) =>
-                                                    setNewPassword(e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                    setNewPassword(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoFocus
+                                                autoComplete="new-password"
                                             />
 
                                             <button type="button" className="auth-password-toggle" onClick={() =>
-                                                setShowPassword((prev) => !prev)
+                                                setShowNewPassword((prev) => !prev)
                                             }
                                                     aria-label={
-                                                        showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                                                        showNewPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
                                                     }
+                                                    aria-pressed={showNewPassword}
                                             >
-                                                {showPassword
+                                                {showNewPassword
                                                     ? <EyeOff size={18}/>
                                                     : <Eye size={18}/>}
                                             </button>
                                         </div>
+                                        <p className="auth-field-hint">6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
                                     </div>
 
                                     <div className="auth-field">
@@ -473,14 +483,25 @@ export default function ForgotPasswordPage() {
                                             <input
                                                 id="forgot-confirm-password"
                                                 type={
-                                                    showPassword ? "text" : "password"
+                                                    showConfirmPassword ? "text" : "password"
                                                 }
                                                 placeholder="Nhập lại mật khẩu mới"
                                                 value={confirmPassword}
-                                                onChange={(e) =>
-                                                    setConfirmPassword(e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                    setConfirmPassword(e.target.value);
+                                                    setError("");
+                                                }}
+                                                autoComplete="new-password"
                                             />
+                                            <button
+                                                type="button"
+                                                className="auth-password-toggle"
+                                                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                                aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                                                aria-pressed={showConfirmPassword}
+                                            >
+                                                {showConfirmPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                                            </button>
                                         </div>
                                     </div>
 

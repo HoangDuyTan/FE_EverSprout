@@ -281,7 +281,25 @@
       "birthday": "2005-04-13",
       "gender": "female",
       "id": 1
+    },
+    {
+      "fullName": "Nguyễn Hoàng Thái",
+      "email": "nguyenhoangthai@gmail.com",
+      "phone": "0352412845",
+      "password": "T123456",
+      "birthday": "",
+      "gender": "other",
+      "id": 2
     }
   ],
-  "addresses": []
+  "addresses": [],
+  "cartItems": [
+    {
+      "productId": 1,
+      "variantId": "standard",
+      "quantity": 2,
+      "userId": 1,
+      "id": 1
+    }
+  ]
 }

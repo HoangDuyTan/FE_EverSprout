@@ -1,13 +1,13 @@
-import {useEffect, useState} from "react";
-
+import {useEffect, useRef, useState} from "react";
+import {useNavigate} from "react-router-dom";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import {getProducts} from "../../service/productService";
 import type {Product} from "../../data/products";
-import { useNavigate } from "react-router-dom";
-import {getCart, saveCart, formatPrice,addProductToCart,getCartItemKey,getCartItemPrice} from "../../data/cart";
-import type {CartItem as CartItemType} from "../../data/cart";
+import {formatPrice} from "../../data/cart";
+import {getCartUserId, getCartItems, addCartItem, updateCartQuantity, deleteCartItem} from "../../service/cartService";
+import type {ApiCartItem} from "../../service/cartService";
 import CartItem from "./components/CartItem";
 import CartSummary from "./components/CartSummary";
 import CartRecommendations from "./components/CartRecommendations";
@@ -15,8 +15,12 @@ import "../../styles/pages/cart/cart.css";
 
 function CartPage() {
     // state qlý Cart
-    const [cart, setCart] = useState<CartItemType[]>(getCart);
     const navigate = useNavigate();
+    const [cart, setCart] = useState<ApiCartItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const busyRef = useRef(false);
 
     // state qlý voucher
     const [coupon, setCoupon] = useState("");
@@ -27,74 +31,79 @@ function CartPage() {
 
     // update Cart khi dlieu thay đổi
     useEffect(() => {
-        saveCart(cart);
-    }, [cart]);
+        let active = true;
+        try {
+            getCartUserId();
+        } catch {
+            navigate("/login");
+            return;
+        }
+        getCartItems().then((items) => {
+            if (active) setCart(items);
+        }).catch((err) => {
+            if (active) {
+                setError(err instanceof Error ? err.message : "Không thể tải giỏ hàng.");
+            }
+        }).finally(() => {
+            if (active) setLoading(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [navigate]);
 
     useEffect(() => {
-        getProducts()
-            .then((data) => {
-                setProducts(data);
-            })
-            .catch(() => {
-                setMessage("Không thể tải sản phẩm.");
-            });
+        getProducts().then((data) => {
+            setProducts(data);
+        }).catch(() => {
+            setMessage("Không thể tải sản phẩm.");
+        });
     }, []);
 
     //tăng sluongF
-    function increaseQuantity(key: string) {
-        const selectedItem = cart.find((item) => getCartItemKey(item) === key);
-        if (!selectedItem) return;
+    async function runCartAction(action: () => Promise<unknown>, successMessage: string) {
+        if (busyRef.current) return;
 
-        const totalQuantity = cart.filter((item) => item.product.id === selectedItem.product.id)
-            .reduce((sum, item) => sum + item.quantity, 0);
-        if (totalQuantity >= selectedItem.product.stock) {
-            setMessage("Sản phẩm đã đạt giới hạn tồn kho.");
-            return;
+        busyRef.current = true;
+        setBusy(true);
+        setError("");
+        setMessage("");
+        try {
+            await action();
+            setCart(await getCartItems());
+            setMessage(successMessage);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Thao tác giỏ hàng thất bại.");
+            try {
+                setCart(await getCartItems());
+            } catch {
+                setError("Không thể kết nối API giỏ hàng.");
+            }
+        } finally {
+            busyRef.current = false;
+            setBusy(false);
         }
-
-        const newCart = cart.map((item) => {
-            if (getCartItemKey(item) === key) {
-                return {...item,quantity: item.quantity + 1
-                };
-            }
-            return item;
-        });
-        setCart(newCart);
-        setMessage("Đã tăng số lượng sản phẩm.");
     }
 
-    // giảm sluong
-    function decreaseQuantity(key: string) {
-        const newCart = cart.map((item) => {
-            if (
-                getCartItemKey(item) === key &&item.quantity > 1) {
-                return {...item,quantity: item.quantity - 1};
-            }
-            return item;
-        });
-        setCart(newCart);
-        setMessage("Đã giảm số lượng sản phẩm.");
+    function increaseQuantity(cartId: number) {
+        const item = cart.find((i) => i.id === cartId);
+        if (!item) return;
+        void runCartAction(() => updateCartQuantity(cartId, item.quantity + 1), "Đã tăng số lượng " + item.product.name);
     }
 
-    //xóa sp
-    function removeItem(key: string) {
-        const newCart = cart.filter(
-            (item) => getCartItemKey(item) !== key
-        );
+    function decreaseQuantity(cartId: number) {
+        const item = cart.find((i) => i.id === cartId);
+        if (!item || item.quantity <= 1) return;
+        void runCartAction(() => updateCartQuantity(cartId, item.quantity - 1), "Đã giảm số lượng " + item.product.name);
+    }
 
-        setCart(newCart);
-        setMessage("Đã xóa sản phẩm khỏi giỏ hàng.");
+    function removeItem(cartId: number) {
+        void runCartAction(() => deleteCartItem(cartId), "Đã xóa sản phẩm khỏi giỏ hàng.");
     }
 
     // them sp mua kèm
     function addItem(product: Product) {
-        const success = addProductToCart(product);
-        if (!success) {
-            setMessage("Sản phẩm đã đạt giới hạn tồn kho.");
-            return;
-        }
-        setCart(getCart());
-        setMessage("Đã thêm " + product.name + " vào giỏ.");
+        void runCartAction(() => addCartItem(product, 1), "Đã thêm " + product.name + " vào giỏ hàng.");
     }
 
     // áp dụng mã giảm giá
@@ -109,9 +118,7 @@ function CartPage() {
     }
 
     //tạm tính
-    const subtotal= cart.reduce((sum,item) => {
-        return sum+ getCartItemPrice(item)* item.quantity;
-    },0);
+    const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
     //phí vận chuyển
     let shipping = 30000;
@@ -131,26 +138,9 @@ function CartPage() {
     //số tiền còn thiếu để được-> miễn phí giao hàng
     const remaining = Math.max(0, 300000 - subtotal);
 
-    function addDemoProducts() {
-        if (products.length < 3) {
-            setMessage("Chưa tải đủ sản phẩm.");
-            return;
-        }
-
-        setCart([
-            {product: products[0], quantity: 2},
-            {product: products[1], quantity: 3},
-            {product: products[2], quantity: 1},
-        ]);
-
-        setCouponApplied(false);
-        setMessage("Đã tạo giỏ hàng mẫu để kiểm thử.");
-    }
-
 
     function checkout() {
-        if (cart.length === 0) {
-            setMessage("Giỏ hàng đang trống.");
+        if (loading || busy || error || cart.length === 0) {
             return;
         }
         navigate("/payment");
@@ -192,10 +182,19 @@ function CartPage() {
                     {message && (
                         <div className="cart-message" role="status">
                             <span>{message}</span>
-                            <button  type="button" onClick={() => setMessage("")} aria-label="Đóng thông báo"> × </button>
+                            <button type="button" onClick={() => setMessage("")} aria-label="Đóng thông báo"> ×</button>
                         </div>
                     )}
-
+                    {loading && (
+                        <p role="status">
+                            Đang tải giỏ hàng...
+                        </p>
+                    )}
+                    {error && (
+                        <p className="cart-message" role="alert">
+                            {error}
+                        </p>
+                    )}
                     <div className="cart-layout">
                         {/* Column left */}
                         <div className="cart-left">
@@ -207,23 +206,28 @@ function CartPage() {
                                     <span>THÀNH TIỀN</span>
                                     <span></span>
                                 </div>
-                                {cart.length > 0
-                                    ? (cart.map((item) => (
+                                {!loading && !error && cart.map((item) => {
+                                    const totalInCart = cart.filter((i) => i.productId === item.productId)
+                                        .reduce((sum, i) => sum + i.quantity, 0);
+                                    return (
                                         <CartItem
-                                            key={getCartItemKey(item)} item={item} onIncrease={increaseQuantity}
-                                            onDecrease={decreaseQuantity} onRemove={removeItem}
-                                            canIncrease={ cart.filter((other) => other.product.id === item.product.id)
-                                                    .reduce((sum, other) => sum + other.quantity, 0) < item.product.stock }/>
-                                    )))
-                                    : (<div className="cart-empty">
-                                            <h3>Giỏ hàng đang trống</h3>
-                                            <p>Hãy chọn một vài cây giống nhé!</p>
-                                            <a href="/products"> Khám phá sản phẩm</a>
-                                            <button type="button" onClick={addDemoProducts}>
-                                                Tạo giỏ hàng mẫu (3 sản phẩm)
-                                            </button>
-                                        </div>
-                                    )}
+                                            key={item.id}
+                                            item={item}
+                                            onIncrease={increaseQuantity}
+                                            onDecrease={decreaseQuantity}
+                                            onRemove={removeItem}
+                                            canIncrease={totalInCart < item.product.stock}
+                                            disabled={busy}
+                                        />
+                                    );
+                                })}
+                                {!loading && cart.length === 0 && (
+                                    <div className="cart-empty">
+                                        <h3>Giỏ hàng đang trống</h3>
+                                        <p>Hãy chọn một vài cây giống nhé!</p>
+                                        <a href="/products">Khám phá sản phẩm</a>
+                                    </div>
+                                )}
                             </div>
                             {/*Tiếp tục mua && nhập mã */}
                             <div className="cart-actions">
@@ -237,12 +241,12 @@ function CartPage() {
                                     <input type="text" placeholder="Nhập mã giảm giá" value={coupon}
                                            onChange={(e) => setCoupon(e.target.value)}
                                     />
-                                    <button type="submit"> Áp dụng </button>
+                                    <button type="submit"> Áp dụng</button>
                                 </form>
                             </div>
 
                             {/*Gợi ý sp */}
-                            <CartRecommendations cart={cart} products={products} onAdd={addItem}/>
+                            <CartRecommendations cart={cart} products={products} onAdd={addItem} disabled={busy}/>
                         </div>
                         {/* Column right */}
                         <div className="cart-right">
@@ -250,7 +254,7 @@ function CartPage() {
                                          shipping={shipping}
                                          discount={discount}
                                          total={total}
-                                         onCheckout={checkout} />
+                                         onCheckout={checkout}/>
 
                             <div className="cart-help">
                                 <h3>Cần hướng dẫn trồng cây?</h3>

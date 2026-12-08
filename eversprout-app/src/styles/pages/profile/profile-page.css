@@ -1,0 +1,46 @@
+/* Profile: viền rõ hơn và đồng bộ với tông xanh của EverSprout */
+.profile-page .profile-sidebar,
+.profile-page section {
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.profile-page section input:not([type="radio"]),
+.profile-page section select,
+.profile-page section textarea {
+    border: 1px solid #cbd5e1;
+}
+
+.profile-page section input:not([type="radio"]):focus,
+.profile-page section select:focus,
+.profile-page section textarea:focus {
+    border-color: #197a35;
+    box-shadow: 0 0 0 3px rgba(25, 122, 53, 0.10);
+}
+
+.profile-page .profile-sidebar nav button {
+    border: 1px solid transparent;
+}
+
+.profile-page .profile-sidebar nav button:hover {
+    border-color: #c5e5cd;
+}
+
+.profile-page .profile-sidebar .profile-logout-btn {
+    background-color: #dc2626;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.profile-page .profile-sidebar .profile-logout-btn:hover {
+    background-color: #b91c1c;
+    border-color: #991b1b;
+    color: #ffffff;
+}
+
+.profile-page form button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

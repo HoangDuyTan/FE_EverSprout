@@ -32,7 +32,7 @@ export default function ProfileSidebar({
     onLogout
 }: ProfileSidebarProps) {
     return (
-        <aside className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+        <aside className="profile-sidebar bg-white border border-solid border-[#e5e7eb] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
             <div className="flex items-center gap-3.5 pb-5 border-b border-solid border-[#f1f5f9]">
                 <div className="w-13 h-13 rounded-full bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#197a35] font-bold text-[17px] flex items-center justify-center shrink-0">
                     {getInitials(fullName)}
@@ -72,7 +72,7 @@ export default function ProfileSidebar({
                 <button
                     type="button"
                     onClick={onLogout}
-                    className="w-full h-[42px] px-3.5 rounded-xl border border-solid border-[#e5e7eb] bg-white hover:bg-[#fef2f2] hover:border-[#fecaca] text-[#dc2626] text-[13.5px] font-semibold flex items-center justify-center gap-2 transition"
+                    className="profile-logout-btn w-full h-[42px] px-3.5 rounded-xl border border-solid border-[#e5e7eb] bg-white hover:bg-[#fef2f2] hover:border-[#fecaca] text-[#dc2626] text-[13.5px] font-semibold flex items-center justify-center gap-2 transition"
                 >
                     <LogOut size={16} />
                     <span>Đăng xuất</span>

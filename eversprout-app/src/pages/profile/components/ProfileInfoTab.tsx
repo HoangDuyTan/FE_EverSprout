@@ -13,20 +13,21 @@ export interface UserProfile {
 
 interface ProfileInfoTabProps {
     profile: UserProfile;
-    onSave: (updated: UserProfile) => void;
+    onSave: (updated: UserProfile) => Promise<void>;
 }
 
 export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps) {
     const [form, setForm] = useState<UserProfile>(profile);
     const [savedMsg, setSavedMsg] = useState("");
     const [errorMsg, setErrorMsg] = useState("");
+    const [saving, setSaving] = useState(false);
 
     const inputClass =
         "w-full h-[46px] bg-[#f5f7fb] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
     const readonlyClass =
         "w-full h-[46px] bg-[#eef2f6] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#6b7280] font-[inherit] cursor-not-allowed outline-none";
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setSavedMsg("");
         setErrorMsg("");
@@ -40,13 +41,22 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
             return;
         }
 
-        onSave({
-            ...form,
-            memberId: profile.memberId,
-            joinedAt: profile.joinedAt,
-            email: profile.email
-        });
-        setSavedMsg("Đã cập nhật thông tin cá nhân.");
+        setSaving(true);
+
+        try {
+            await onSave({
+                ...form,
+                memberId: profile.memberId,
+                joinedAt: profile.joinedAt,
+                email: profile.email
+            });
+
+            setSavedMsg("Đã cập nhật thông tin cá nhân.");
+        } catch {
+            setErrorMsg("Không thể lưu thông tin. Vui lòng thử lại.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -219,10 +229,11 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                 <div className="pt-3 flex justify-end">
                     <button
                         type="submit"
+                        disabled={saving}
                         className="h-[46px] px-6 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-xl font-semibold text-[14px] inline-flex items-center gap-2 transition"
                     >
                         <Save size={17} />
-                        <span>Lưu thay đổi</span>
+                        <span>{saving ? "Đang lưu..." : "Lưu thay đổi"}</span>
                     </button>
                 </div>
             </form>

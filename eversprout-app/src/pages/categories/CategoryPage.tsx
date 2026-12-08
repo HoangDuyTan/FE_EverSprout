@@ -4,6 +4,7 @@ import Footer from "../../components/layout/Footer";
 import CategoryHero from "./components/CategoryHero";
 import GrowingSpaceSection from "./components/GrowingSpaceSection";
 import CategoryGrid from "./components/CategoryGrid";
+import SeasonalBanner from "./components/SeasonalBanner";
 
 import "../../styles/pages/categories/category-page.css";
 
@@ -18,6 +19,7 @@ export default function CategoryPage() {
                     <CategoryHero />
                     <GrowingSpaceSection />
                     <CategoryGrid />
+                    <SeasonalBanner />
                 </div>
             </main>
 

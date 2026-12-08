@@ -1,11 +1,11 @@
 import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import {products} from "../../data/products";
+import {getProducts} from "../../service/productService";
 import type {Product} from "../../data/products";
+import { useNavigate } from "react-router-dom";
 import {getCart, saveCart, formatPrice,addProductToCart,getCartItemKey,getCartItemPrice} from "../../data/cart";
 import type {CartItem as CartItemType} from "../../data/cart";
 import CartItem from "./components/CartItem";
@@ -14,19 +14,31 @@ import CartRecommendations from "./components/CartRecommendations";
 import "../../styles/pages/cart/cart.css";
 
 function CartPage() {
-    const navigate = useNavigate();
     // state qlý Cart
     const [cart, setCart] = useState<CartItemType[]>(getCart);
+    const navigate = useNavigate();
 
     // state qlý voucher
     const [coupon, setCoupon] = useState("");
     const [couponApplied, setCouponApplied] = useState(false);
     const [message, setMessage] = useState("");
 
+    const [products, setProducts] = useState<Product[]>([]);
+
     // update Cart khi dlieu thay đổi
     useEffect(() => {
         saveCart(cart);
     }, [cart]);
+
+    useEffect(() => {
+        getProducts()
+            .then((data) => {
+                setProducts(data);
+            })
+            .catch(() => {
+                setMessage("Không thể tải sản phẩm.");
+            });
+    }, []);
 
     //tăng sluongF
     function increaseQuantity(key: string) {
@@ -120,18 +132,30 @@ function CartPage() {
     const remaining = Math.max(0, 300000 - subtotal);
 
     function addDemoProducts() {
+        if (products.length < 3) {
+            setMessage("Chưa tải đủ sản phẩm.");
+            return;
+        }
+
         setCart([
             {product: products[0], quantity: 2},
             {product: products[1], quantity: 3},
             {product: products[2], quantity: 1},
         ]);
+
         setCouponApplied(false);
         setMessage("Đã tạo giỏ hàng mẫu để kiểm thử.");
     }
 
+
     function checkout() {
+        if (cart.length === 0) {
+            setMessage("Giỏ hàng đang trống.");
+            return;
+        }
         navigate("/payment");
     }
+
 
     return (
         <>
@@ -218,7 +242,7 @@ function CartPage() {
                             </div>
 
                             {/*Gợi ý sp */}
-                            <CartRecommendations cart={cart} onAdd={addItem}/>
+                            <CartRecommendations cart={cart} products={products} onAdd={addItem}/>
                         </div>
                         {/* Column right */}
                         <div className="cart-right">

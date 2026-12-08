@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { products } from "../../../data/products";
+import type { Product } from "../../../data/products";
+import { getProducts } from "../../../service/productService";
 import { formatPrice } from "../../../data/cart";
 
 type OrderStatus = "all" | "shipping" | "completed" | "cancelled";
@@ -18,36 +19,42 @@ interface OrderRecord {
     total: number;
 }
 
-const sampleOrders: OrderRecord[] = [
-    {
-        code: "DH2401",
-        date: "26/11/2026",
-        status: "shipping",
-        items: [
-            { name: products[0].name, image: products[0].image, quantity: 2, price: products[0].price },
-            { name: products[1].name, image: products[1].image, quantity: 1, price: products[1].price }
-        ],
-        total: products[0].price * 2 + products[1].price
-    },
-    {
-        code: "DH2389",
-        date: "19/11/2026",
-        status: "completed",
-        items: [
-            { name: products[2].name, image: products[2].image, quantity: 3, price: products[2].price }
-        ],
-        total: products[2].price * 3
-    },
-    {
-        code: "DH2350",
-        date: "10/11/2026",
-        status: "cancelled",
-        items: [
-            { name: products[3].name, image: products[3].image, quantity: 1, price: products[3].price }
-        ],
-        total: products[3].price
+function createSampleOrders(products: Product[]): OrderRecord[] {
+    if (products.length < 4) {
+        return [];
     }
-];
+
+    return [
+        {
+            code: "DH2401",
+            date: "26/11/2026",
+            status: "shipping",
+            items: [
+                { name: products[0].name, image: products[0].image, quantity: 2, price: products[0].price },
+                { name: products[1].name, image: products[1].image, quantity: 1, price: products[1].price }
+            ],
+            total: products[0].price * 2 + products[1].price
+        },
+        {
+            code: "DH2389",
+            date: "19/11/2026",
+            status: "completed",
+            items: [
+                { name: products[2].name, image: products[2].image, quantity: 3, price: products[2].price }
+            ],
+            total: products[2].price * 3
+        },
+        {
+            code: "DH2350",
+            date: "10/11/2026",
+            status: "cancelled",
+            items: [
+                { name: products[3].name, image: products[3].image, quantity: 1, price: products[3].price }
+            ],
+            total: products[3].price
+        }
+    ];
+}
 
 const statusLabel: Record<OrderRecord["status"], { text: string; className: string }> = {
     shipping: { text: "Đang giao", className: "bg-[#e0f2fe] text-[#0369a1]" },
@@ -57,8 +64,26 @@ const statusLabel: Record<OrderRecord["status"], { text: string; className: stri
 
 export default function OrdersTab() {
     const navigate = useNavigate();
-    const [filter, setFilter] = useState<OrderStatus>("all");
 
+    const [products, setProducts] = useState<Product[]>([]);
+    const [filter, setFilter] = useState<OrderStatus>("all");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        getProducts()
+            .then((data) => {
+                setProducts(data);
+            })
+            .catch(() => {
+                setError("Không tải được dữ liệu sản phẩm.");
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, []);
+
+    const sampleOrders = createSampleOrders(products);
     const filteredOrders =
         filter === "all" ? sampleOrders : sampleOrders.filter((order) => order.status === filter);
 
@@ -92,7 +117,13 @@ export default function OrdersTab() {
                 ))}
             </div>
 
-            {filteredOrders.length === 0 ? (
+            {loading ? (
+                <div className="py-10 text-center text-[#6b7280] text-[14px]">
+                    Đang tải đơn hàng...
+                </div>
+            ) : error ? (
+                <div className="py-10 text-center text-[#b91c1c] text-[14px]">{error}</div>
+            ) : filteredOrders.length === 0 ? (
                 <div className="py-10 text-center text-[#6b7280] text-[14px]">
                     Chưa có đơn hàng nào ở trạng thái này.
                 </div>

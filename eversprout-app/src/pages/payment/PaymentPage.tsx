@@ -1,30 +1,21 @@
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { CartItem, formatPrice, getCart, getCartItemPrice } from "../../data/cart";
-import { products } from "../../data/products";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
 import ShippingSection, { ShippingType } from "./components/ShippingSection";
 import PaymentMethodSection, { PaymentType } from "./components/PaymentMethodSection";
 import OrderSummary from "./components/OrderSummary";
 import "./tailwind.css";
 
-const fallbackItems: CartItem[] = [
-    { product: products[0], quantity: 2 },
-    { product: products[1], quantity: 3 },
-    { product: products[2], quantity: 1 }
-];
 
 export default function PaymentPage() {
     const navigate = useNavigate();
 
-    const [items] = useState<CartItem[]>(() => {
-        const saved = getCart();
-        return saved.length > 0 ? saved : fallbackItems;
-    });
+    const [items] = useState<CartItem[]>(getCart);
 
     const [recipient, setRecipient] = useState<RecipientInfo>({
         fullName: "",
@@ -68,6 +59,11 @@ export default function PaymentPage() {
         setSubmitted(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    // xly cart Empty
+    if (items.length === 0) {
+        return <Navigate to="/cart" replace />;
+    }
 
     return (
         <>

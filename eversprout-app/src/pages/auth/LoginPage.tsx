@@ -14,6 +14,8 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
+import {getUsers} from "../../service/userService";
+import {isValidEmail, isValidPhone, normalizePhone} from "../../utils/authValidation";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -22,31 +24,59 @@ export default function LoginPage() {
     const [rememberMe, setRememberMe] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
         setSuccessMessage("");
 
         const trimmed = identifier.trim();
+
         if (!trimmed) {
-            setError("Vui lòng nhập địa chỉ Email hoặc Số điện thoại đã đăng ký tại EverSprout.");
+            setError("Vui lòng nhập Email hoặc Số điện thoại.");
             return;
         }
 
-        if (password.length < 6) {
-            setError("Mật khẩu phải có ít nhất 6 ký tự.");
+        if (!isValidEmail(trimmed) && !isValidPhone(trimmed)) {
+            setError("Email hoặc số điện thoại không đúng định dạng.");
             return;
         }
 
-        setSuccessMessage(
-            "Đăng nhập thành công! Chào mừng bạn trở lại vườn ươm EverSprout. Đang chuyển về trang chủ..."
-        );
+        if (!password) {
+            setError("Vui lòng nhập mật khẩu.");
+            return;
+        }
 
-        setTimeout(() => {
-            navigate("/");
-        }, 1400);
+        setLoading(true);
+        try {
+            const users = await getUsers();
+
+            const user = users.find((item) =>
+                item.email.toLowerCase() === trimmed.toLowerCase() ||
+                normalizePhone(item.phone) === normalizePhone(trimmed)
+            );
+
+            if (!user || user.password !== password) {
+                setError("Email/Số điện thoại hoặc mật khẩu không đúng.");
+                return;
+            }
+
+            localStorage.setItem("eversprout-user-id", String(user.id));
+            localStorage.setItem("eversprout-logged-in", "true");
+
+            setSuccessMessage("Đăng nhập thành công! Đang chuyển về trang chủ...");
+
+            setTimeout(() => {
+                navigate("/");
+            }, 1400);
+
+        } catch {
+            setError("Không thể kết nối đến server. Vui lòng thử lại.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -107,7 +137,7 @@ export default function LoginPage() {
                                             type="text"
                                             placeholder="Nhập email hoặc SĐT đặt cây (VD: 0901234567)"
                                             value={identifier}
-                                            onChange={(e) => setIdentifier(e.target.value)}
+                                            onChange={(e) => {setIdentifier(e.target.value); setError("");}}
                                             autoComplete="username"
                                         />
                                     </div>
@@ -128,7 +158,7 @@ export default function LoginPage() {
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Nhập mật khẩu của bạn"
                                             value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
+                                            onChange={(e) => {setPassword(e.target.value); setError("");}}
                                             autoComplete="current-password"
                                         />
                                         <button
@@ -136,6 +166,7 @@ export default function LoginPage() {
                                             className="auth-password-toggle"
                                             onClick={() => setShowPassword((prev) => !prev)}
                                             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                            aria-pressed={showPassword}
                                         >
                                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                         </button>
@@ -157,9 +188,9 @@ export default function LoginPage() {
                                     </Link>
                                 </div>
 
-                                <button type="submit" className="auth-submit-btn">
-                                    <span>Đăng nhập vào vườn</span>
-                                    <ArrowRight size={18} />
+                                <button type="submit" className="auth-submit-btn" disabled={loading}>
+                                    <span>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</span>
+                                    <ArrowRight size={18}/>
                                 </button>
                             </form>
 

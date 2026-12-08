@@ -10,6 +10,7 @@ export default function Header() {
     const [favoriteCount, setFavoriteCount] = useState(0);
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
+    const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
 
     useEffect(() => {
         function updateHeaderCount() {
@@ -76,12 +77,14 @@ export default function Header() {
                             <span className="cart-badge"> {cartCount > 99 ? "99+" : cartCount} </span>
                         )}
                     </Link>
-                    <Link to="/profile" className="icon-btn" title="Tài khoản">
-                        <User size={20}/>
+
+                    <Link
+                        to={isLoggedIn ? "/profile" : "/login"}
+                        className={isLoggedIn ? "icon-btn prof" : "account"}
+                        title={isLoggedIn ? "Tài khoản" : "Đăng nhập"}
+                    >
+                        {isLoggedIn ? <User size={20}/> : "Đăng nhập"}
                     </Link>
-                    <button className="account">
-                        <Link to="/login">Đăng nhập</Link>
-                    </button>
                 </div>
             </div>
         </header>

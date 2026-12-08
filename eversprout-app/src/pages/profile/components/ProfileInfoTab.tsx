@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { BadgeCheck, Calendar, CheckCircle2, Lock, Mail, Phone, Save, User } from "lucide-react";
 
 export interface UserProfile {
     memberId: string;
@@ -13,20 +13,21 @@ export interface UserProfile {
 
 interface ProfileInfoTabProps {
     profile: UserProfile;
-    onSave: (updated: UserProfile) => void;
+    onSave: (updated: UserProfile) => Promise<void>;
 }
 
 export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps) {
     const [form, setForm] = useState<UserProfile>(profile);
     const [savedMsg, setSavedMsg] = useState("");
     const [errorMsg, setErrorMsg] = useState("");
+    const [saving, setSaving] = useState(false);
 
     const inputClass =
-        "w-full h-[42px] px-3.5 bg-white border border-solid border-[#d1d5db] rounded-lg text-[14px] text-[#1f2937] font-[inherit] focus:border-[#197a35] outline-none transition";
+        "w-full h-[46px] bg-[#f5f7fb] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
     const readonlyClass =
-        "w-full h-[42px] px-3.5 bg-[#f3f4f6] border border-solid border-[#d1d5db] rounded-lg text-[14px] text-[#6b7280] font-[inherit] cursor-not-allowed outline-none";
+        "w-full h-[46px] bg-[#eef2f6] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#6b7280] font-[inherit] cursor-not-allowed outline-none";
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setSavedMsg("");
         setErrorMsg("");
@@ -40,120 +41,169 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
             return;
         }
 
-        onSave({
-            ...form,
-            memberId: profile.memberId,
-            joinedAt: profile.joinedAt,
-            email: profile.email
-        });
-        setSavedMsg("Đã cập nhật thông tin cá nhân.");
+        setSaving(true);
+
+        try {
+            await onSave({
+                ...form,
+                memberId: profile.memberId,
+                joinedAt: profile.joinedAt,
+                email: profile.email
+            });
+
+            setSavedMsg("Đã cập nhật thông tin cá nhân.");
+        } catch {
+            setErrorMsg("Không thể lưu thông tin. Vui lòng thử lại.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
-        <section className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
-            <h2 className="text-[18px] font-bold text-[#1f2937]">Thông tin cá nhân</h2>
-            <p className="text-[13px] text-[#6b7280] mt-1 mb-4">
-                Email, mã thành viên và ngày tham gia là thông tin cố định không thể thay đổi.
-            </p>
-            <div className="h-px bg-[#e5e7eb] mb-5" />
+        <section className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div className="pb-5 mb-6 border-b border-solid border-[#f1f5f9]">
+                <h2 className="text-[19px] font-bold text-[#1f2937]">Thông tin cá nhân</h2>
+                <p className="text-[13px] text-[#6b7280] mt-1">
+                    Cập nhật thông tin liên hệ. Email và mã thành viên là thông tin cố định không thể thay đổi.
+                </p>
+            </div>
 
             {errorMsg && (
-                <div className="mb-5 px-4 py-3 rounded-lg bg-[#fef2f2] border border-solid border-[#fecaca] text-[#b91c1c] text-[13px]">
+                <div className="mb-5 px-4 py-3 rounded-xl bg-[#fef2f2] border border-solid border-[#fecaca] text-[#b91c1c] text-[13px]">
                     {errorMsg}
                 </div>
             )}
 
             {savedMsg && (
-                <div className="mb-5 px-4 py-3 rounded-lg bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#0f5f27] text-[13px] flex items-center gap-2">
-                    <CheckCircle2 size={16} className="shrink-0" />
+                <div className="mb-5 px-4 py-3 rounded-xl bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#0f5f27] text-[13px] flex items-center gap-2">
+                    <CheckCircle2 size={17} className="shrink-0" />
                     <span>{savedMsg}</span>
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
                             Mã thành viên <span className="text-[#9ca3af] font-normal">(cố định)</span>
                         </label>
-                        <input
-                            type="text"
-                            value={profile.memberId}
-                            disabled
-                            readOnly
-                            className={`${readonlyClass} font-mono`}
-                        />
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <BadgeCheck size={17} />
+                            </span>
+                            <input
+                                type="text"
+                                value={profile.memberId}
+                                disabled
+                                readOnly
+                                className={`${readonlyClass} pl-10 pr-10 font-mono`}
+                            />
+                            <span className="absolute right-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <Lock size={15} />
+                            </span>
+                        </div>
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
                             Ngày tham gia <span className="text-[#9ca3af] font-normal">(cố định)</span>
                         </label>
-                        <input
-                            type="text"
-                            value={profile.joinedAt}
-                            disabled
-                            readOnly
-                            className={readonlyClass}
-                        />
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <Calendar size={17} />
+                            </span>
+                            <input
+                                type="text"
+                                value={profile.joinedAt}
+                                disabled
+                                readOnly
+                                className={`${readonlyClass} pl-10 pr-10`}
+                            />
+                            <span className="absolute right-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <Lock size={15} />
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                     <label className="text-[13px] font-semibold text-[#374151]">
-                        Email đăng ký <span className="text-[#9ca3af] font-normal">(không thể sửa)</span>
+                        Email đăng ký <span className="text-[#9ca3af] font-normal">(cố định, không thể sửa)</span>
                     </label>
-                    <input
-                        type="email"
-                        value={profile.email}
-                        disabled
-                        readOnly
-                        className={readonlyClass}
-                    />
+                    <div className="relative flex items-center">
+                        <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                            <Mail size={17} />
+                        </span>
+                        <input
+                            type="email"
+                            value={profile.email}
+                            disabled
+                            readOnly
+                            className={`${readonlyClass} pl-10 pr-10`}
+                        />
+                        <span className="absolute right-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                            <Lock size={15} />
+                        </span>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
                             Họ và tên <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="text"
-                            value={form.fullName}
-                            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                            placeholder="Nhập họ và tên"
-                            className={inputClass}
-                        />
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <User size={17} />
+                            </span>
+                            <input
+                                type="text"
+                                value={form.fullName}
+                                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                                placeholder="Nhập họ và tên"
+                                className={`${inputClass} pl-10 pr-4`}
+                            />
+                        </div>
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
                             Số điện thoại <span className="text-red-500">*</span>
                         </label>
-                        <input
-                            type="tel"
-                            value={form.phone}
-                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                            placeholder="Nhập số điện thoại"
-                            className={inputClass}
-                        />
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <Phone size={17} />
+                            </span>
+                            <input
+                                type="tel"
+                                value={form.phone}
+                                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                                placeholder="Nhập số điện thoại"
+                                className={`${inputClass} pl-10 pr-4`}
+                            />
+                        </div>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">Ngày sinh</label>
-                        <input
-                            type="date"
-                            value={form.birthday}
-                            onChange={(e) => setForm({ ...form, birthday: e.target.value })}
-                            className={inputClass}
-                        />
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
+                                <Calendar size={17} />
+                            </span>
+                            <input
+                                type="date"
+                                value={form.birthday}
+                                onChange={(e) => setForm({ ...form, birthday: e.target.value })}
+                                className={`${inputClass} pl-10 pr-4`}
+                            />
+                        </div>
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">Giới tính</label>
-                        <div className="h-[42px] flex items-center gap-6">
+                        <div className="h-[46px] flex items-center gap-6">
                             {[
                                 { value: "male", label: "Nam" },
                                 { value: "female", label: "Nữ" },
@@ -176,12 +226,14 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                     </div>
                 </div>
 
-                <div className="pt-2 flex justify-end">
+                <div className="pt-3 flex justify-end">
                     <button
                         type="submit"
-                        className="h-[42px] px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-lg font-semibold text-[14px] transition cursor-pointer"
+                        disabled={saving}
+                        className="h-[46px] px-6 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-xl font-semibold text-[14px] inline-flex items-center gap-2 transition"
                     >
-                        Lưu thay đổi
+                        <Save size={17} />
+                        <span>{saving ? "Đang lưu..." : "Lưu thay đổi"}</span>
                     </button>
                 </div>
             </form>

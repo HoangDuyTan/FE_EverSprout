@@ -280,5 +280,51 @@
       "id": 2
     }
   ],
-  "addresses": []
+  "addresses": [
+    {
+      "userId": 2,
+      "receiver": "Nguyễn Thiết Hinh",
+      "phone": "0866501452",
+      "city": "TP. Hồ Chí Minh",
+      "district": "Quận 1",
+      "ward": "Phường Bến Nghé",
+      "street": "nhà số 7/21",
+      "isDefault": true,
+      "id": 1
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "userId": 2,
+      "code": "DH2401",
+      "date": "26/11/2026",
+      "status": "shipping",
+      "items": [
+        {
+          "productId": 1,
+          "quantity": 2
+        },
+        {
+          "productId": 2,
+          "quantity": 1
+        }
+      ],
+      "total": 175000
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "code": "DH2389",
+      "date": "19/11/2026",
+      "status": "completed",
+      "items": [
+        {
+          "productId": 3,
+          "quantity": 3
+        }
+      ],
+      "total": 165000
+    }
+  ]
 }

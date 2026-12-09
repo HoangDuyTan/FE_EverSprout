@@ -1,42 +1,64 @@
 import "../../styles/layout/header.css";
 import {Heart, Bell, ShoppingCart, User} from "lucide-react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useNavigate,useLocation } from "react-router-dom";
 import {FormEvent, useEffect, useState} from "react";
-import {getCart} from "../../data/cart";
-import {getFavorites} from "../../data/favorites";
+import { getCartRecords } from "../../service/cartService";
 
 export default function Header() {
+    const location = useLocation();
     const [cartCount, setCartCount] = useState(0);
+    const [cartReady, setCartReady] = useState(false);
     const [favoriteCount, setFavoriteCount] = useState(0);
     const [search, setSearch] = useState("");
     const navigate = useNavigate();
     const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
 
-    useEffect(() => {
-        function updateHeaderCount() {
-            const cart = getCart();
-            const total = cart.reduce((sum, item) => {
-                return sum + item.quantity;
-            }, 0);
 
-            setCartCount(total);
-            setFavoriteCount(getFavorites().length);
+    useEffect(() => {
+        let active = true;
+        let requestId = 0;
+        async function updateCartCount() {
+            const currentRequest = ++requestId;
+            const loggedIn = localStorage.getItem("eversprout-logged-in") === "true";
+            const userId = Number(localStorage.getItem("eversprout-user-id"));
+
+            if (!loggedIn || !Number.isSafeInteger(userId) || userId <= 0) {
+                setCartCount(0);
+                setCartReady(true);
+                return;
+            }
+
+            setCartReady(false);
+            try {
+                const records = await getCartRecords();
+                if (!active || currentRequest !== requestId) return;
+                const total = records.reduce((sum, item) => sum + item.quantity, 0);
+
+                setCartCount(total);
+                setCartReady(true);
+            } catch {
+                if (!active || currentRequest !== requestId) return;
+                setCartCount(0);
+                setCartReady(false);
+            }
         }
 
-        //reload sluong header
-        updateHeaderCount();
-        //Update khi giỏ hang hoặc yêu thích thay đổi
-        window.addEventListener("cart-updated", updateHeaderCount);
-        window.addEventListener("favorites-updated", updateHeaderCount);
-        //Update khi thay đổi ở tab khác
-        window.addEventListener("storage", updateHeaderCount);
+        function refreshCart() {
+            void updateCartCount();
+        }
+        refreshCart();
+        window.addEventListener("cart-updated", refreshCart);
+        window.addEventListener("auth-updated", refreshCart);
+        window.addEventListener("storage", refreshCart);
 
         return () => {
-            window.removeEventListener("cart-updated", updateHeaderCount);
-            window.removeEventListener("favorites-updated", updateHeaderCount);
-            window.removeEventListener("storage", updateHeaderCount);
+            active = false;
+            requestId++;
+            window.removeEventListener("cart-updated", refreshCart);
+            window.removeEventListener("auth-updated", refreshCart);
+            window.removeEventListener("storage", refreshCart);
         };
-    }, []);
+    }, [location.key]);
 
     function handleSearch(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -73,8 +95,10 @@ export default function Header() {
                     <button type="button" className="icon-btn" title="Thông báo"><Bell size={20}/></button>
                     <Link to="/cart" className="icon-btn cart-link" title="Giỏ hàng">
                         <ShoppingCart size={20}/>
-                        {cartCount > 0 && (
-                            <span className="cart-badge"> {cartCount > 99 ? "99+" : cartCount} </span>
+                        {cartReady && cartCount > 0 && (
+                            <span className="cart-badge">
+                                {cartCount > 99 ? "99+" : cartCount}
+                            </span>
                         )}
                     </Link>
 

@@ -11,16 +11,11 @@ export default function CategoryHero() {
     } | null>(null);
 
     useEffect(() => {
-        getProducts()
-            .then((data) => {
+        getProducts().then((data) => {
                 setStats({
                     products: data.length,
-                    groups: new Set(
-                        data.map((item) => item.category)
-                    ).size
-                });
-            })
-            .catch(() => {
+                    groups: new Set(data.map((item) => item.categoryGroup)).size });
+            }).catch(() => {
                 setStats(null);
             });
     }, []);

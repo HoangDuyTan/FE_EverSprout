@@ -1,32 +1,50 @@
 import {Heart, ShoppingCart, Star} from "lucide-react";
-import {useState} from "react";
+import {useRef, useState} from "react";
 import "../../styles/common/product-card.css"
 import {Link, useNavigate} from "react-router-dom";
-import {addProductToCart, formatPrice} from "../../data/cart.ts";
+import { formatPrice} from "../../data/cart";
 import type {Product} from "../../data/products";
 import {isFavorite, toggleFavorite} from "../../data/favorites";
+import { getProductById } from "../../service/productService";
+import { addCartItem, getCartUserId } from "../../service/cartService";
 
 export default function ProductCard(product: Product) {
     const {id, image, name, scientificName, price, rating, sold, tag, stock} = product;
     const navigate = useNavigate();
     const [favorite, setFavorite] = useState(() => isFavorite(id));
+    const [adding, setAdding] = useState(false);
+    const addingRef = useRef(false);
 
-    function handleAddToCart() {
-        const success = addProductToCart(product);
-
-        if (!success) {
-            alert("Sản phẩm đã đạt giới hạn tồn kho.");
+    async function handleAddToCart(buyNow = false) {
+        if (addingRef.current) return;
+        try {
+            getCartUserId();
+        } catch {
+            alert("Vui lòng đăng nhập để mua hàng.");
+            navigate("/login");
+            return;
         }
-
-        return success;
+        addingRef.current = true;
+        setAdding(true);
+        try {
+            const product = await getProductById(id);
+            await addCartItem(product, 1);
+            if (buyNow) {
+                navigate("/cart");
+            } else {
+                alert("Đã thêm sản phẩm vào giỏ hàng!");
+            }
+        } catch (error) {
+            alert(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.");
+        } finally {
+            addingRef.current = false;
+            setAdding(false);
+        }
     }
 
     // button adtocart k reload
     function handleAdd() {
-        const success = handleAddToCart();
-        if (success) {
-            alert("Đã thêm " + name + " vào giỏ hàng!");
-        }
+        void handleAddToCart(false);
     }
 
     function handleFavorite() {
@@ -36,10 +54,7 @@ export default function ProductCard(product: Product) {
 
     // button mua ngay -> chuyển đến cart
     function handleBuy() {
-        const success = handleAddToCart();
-        if (success) {
-            navigate("/cart");
-        }
+        void handleAddToCart(true);
     }
 
     return (

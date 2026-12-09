@@ -8,6 +8,7 @@ import type {Product} from "../../data/products";
 import {formatPrice} from "../../data/cart";
 import {getCartUserId, getCartItems, addCartItem, updateCartQuantity, deleteCartItem} from "../../service/cartService";
 import type {ApiCartItem} from "../../service/cartService";
+import {COUPON_CODE, getQuantityInCart, validateCart, calculateCart} from "../../utils/cartCalculations";
 import CartItem from "./components/CartItem";
 import CartSummary from "./components/CartSummary";
 import CartRecommendations from "./components/CartRecommendations";
@@ -108,39 +109,40 @@ function CartPage() {
 
     // áp dụng mã giảm giá
     function applyCoupon() {
-        if (coupon.trim().toUpperCase() === "MAXANH10") {
-            setCouponApplied(true);
-            setMessage("Áp dụng mã giảm giá thành công!");
-        } else {
+        if (cart.length === 0) {
+            setCouponApplied(false);
+            setMessage("Giỏ hàng đang trống.");
+            return;
+        }
+        const code = coupon.trim().toUpperCase();
+        if (code !== COUPON_CODE) {
             setCouponApplied(false);
             setMessage("Mã giảm giá không hợp lệ.");
+            return;
         }
+        setCouponApplied(true);
+        setMessage("Áp dụng mã giảm giá thành công!");
     }
+
 
     //tạm tính
-    const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    const {subtotal, shipping, discount, total, remaining} = calculateCart(cart, couponApplied);
+    const cartIssue = validateCart(cart);
 
-    //phí vận chuyển
-    let shipping = 30000;
-    if (subtotal === 0 || subtotal >= 300000) {
-        shipping = 0;
-    }
-
-    //tính giảm giá
-    let discount = 0;
-    if (couponApplied) {
-        discount = Math.round(subtotal * 0.1);
-    }
-
-    //Tổng thanh toán
-    const total = subtotal + shipping - discount;
-
-    //số tiền còn thiếu để được-> miễn phí giao hàng
-    const remaining = Math.max(0, 300000 - subtotal);
 
 
     function checkout() {
-        if (loading || busy || error || cart.length === 0) {
+        if (loading || busy) return;
+        if (error) {
+            setMessage("Không thể xác nhận dữ liệu giỏ hàng.");
+            return;
+        }
+        if (cart.length === 0) {
+            setMessage("Giỏ hàng đang trống.");
+            return;
+        }
+        if (cartIssue) {
+            setMessage(cartIssue);
             return;
         }
         navigate("/payment");
@@ -195,6 +197,11 @@ function CartPage() {
                             {error}
                         </p>
                     )}
+                    {!loading && cartIssue && (
+                        <div className="cart-message" role="alert">
+                            {cartIssue}
+                        </div>
+                    )}
                     <div className="cart-layout">
                         {/* Column left */}
                         <div className="cart-left">
@@ -207,8 +214,7 @@ function CartPage() {
                                     <span></span>
                                 </div>
                                 {!loading && !error && cart.map((item) => {
-                                    const totalInCart = cart.filter((i) => i.productId === item.productId)
-                                        .reduce((sum, i) => sum + i.quantity, 0);
+                                    const totalInCart = getQuantityInCart(cart, item.productId);
                                     return (
                                         <CartItem
                                             key={item.id}
@@ -239,7 +245,10 @@ function CartPage() {
                                       }}
                                 >
                                     <input type="text" placeholder="Nhập mã giảm giá" value={coupon}
-                                           onChange={(e) => setCoupon(e.target.value)}
+                                           onChange={(e) => {
+                                               setCoupon(e.target.value);
+                                               setCouponApplied(false);
+                                           }}
                                     />
                                     <button type="submit"> Áp dụng</button>
                                 </form>

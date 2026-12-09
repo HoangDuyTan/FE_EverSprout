@@ -1,6 +1,7 @@
 import type { Product } from "../../../data/products";
 import { formatPrice } from "../../../data/cart";
 import type { ApiCartItem } from "../../../service/cartService";
+import { getQuantityInCart } from "../../../utils/cartCalculations";
 
 interface Props {
     cart: ApiCartItem[];
@@ -18,8 +19,7 @@ function CartRecommendations({
     const recommendedProducts = products.filter((product) => product.category === "Vật tư trồng cây").slice(0, 3);
 
     function isUnavailable(product: Product) {
-        const quantityInCart = cart.filter((item) => item.productId === product.id)
-            .reduce((sum, item) => sum + item.quantity, 0);
+        const quantityInCart = getQuantityInCart(cart, product.id);
         return quantityInCart >= product.stock;
     }
 

@@ -269,6 +269,15 @@
       "birthday": "2005-04-13",
       "gender": "female",
       "id": 1
+    },
+    {
+      "fullName": "Nguyễn Thiết Hinh",
+      "email": "hinh@gmail.com",
+      "phone": "0866501452",
+      "password": "Hinh@21012005",
+      "birthday": "2005-01-21",
+      "gender": "male",
+      "id": 2
     }
   ],
   "addresses": []

@@ -189,7 +189,7 @@ export default function ForgotPasswordPage() {
 
             setTimeout(() => {
                 navigate("/login");
-            }, 1500);
+            }, 900);
         } catch {
             setError("Không thể cập nhật mật khẩu. Vui lòng thử lại.");
         } finally {

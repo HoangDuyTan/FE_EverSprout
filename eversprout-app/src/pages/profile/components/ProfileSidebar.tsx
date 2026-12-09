@@ -33,7 +33,7 @@ export default function ProfileSidebar({
 }: ProfileSidebarProps) {
     return (
         <aside className="profile-sidebar bg-white border border-solid border-[#e5e7eb] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
-            <div className="flex items-center gap-3.5 pb-5 border-b border-solid border-[#f1f5f9]">
+            <div className="flex items-center gap-3.5 pb-5 border-b border-[#f1f5f9]">
                 <div className="w-13 h-13 rounded-full bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#197a35] font-bold text-[17px] flex items-center justify-center shrink-0">
                     {getInitials(fullName)}
                 </div>
@@ -41,7 +41,6 @@ export default function ProfileSidebar({
                     <h2 className="text-[16px] font-bold text-[#1f2937] truncate">{fullName}</h2>
                     <p className="text-[12.5px] text-[#6b7280] truncate mt-0.5">{email}</p>
                     <span className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 bg-[#f2f9f4] border border-solid border-[#c5e5cd] text-[#197a35] text-[11px] font-semibold rounded-full">
-                        <Sprout size={12} />
                         <span>Thành viên</span>
                     </span>
                 </div>

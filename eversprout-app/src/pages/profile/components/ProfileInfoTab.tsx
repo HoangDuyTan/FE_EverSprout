@@ -18,26 +18,26 @@ interface ProfileInfoTabProps {
 
 export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps) {
     const [form, setForm] = useState<UserProfile>(profile);
-    const [savedMsg, setSavedMsg] = useState("");
-    const [errorMsg, setErrorMsg] = useState("");
+    const [savedMessage, setSavedMessage] = useState("");
+    const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
 
     const inputClass =
-        "w-full h-[46px] bg-[#f5f7fb] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
+        "w-full h-[46px] bg-[#ffffff] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
     const readonlyClass =
         "w-full h-[46px] bg-[#eef2f6] border border-solid border-[#e2e8f0] rounded-xl text-[14px] text-[#6b7280] font-[inherit] cursor-not-allowed outline-none";
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        setSavedMsg("");
-        setErrorMsg("");
+        setSavedMessage("");
+        setError("");
 
         if (!form.fullName.trim()) {
-            setErrorMsg("Vui lòng nhập họ và tên.");
+            setError("Vui lòng nhập họ và tên.");
             return;
         }
         if (!/^[0-9+\s]{9,12}$/.test(form.phone.trim())) {
-            setErrorMsg("Số điện thoại không hợp lệ (9-11 chữ số).");
+            setError("Số điện thoại không hợp lệ (9-11 chữ số).");
             return;
         }
 
@@ -51,9 +51,9 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                 email: profile.email
             });
 
-            setSavedMsg("Đã cập nhật thông tin cá nhân.");
+            setSavedMessage("Đã cập nhật thông tin cá nhân.");
         } catch {
-            setErrorMsg("Không thể lưu thông tin. Vui lòng thử lại.");
+            setError("Không thể lưu thông tin. Vui lòng thử lại.");
         } finally {
             setSaving(false);
         }
@@ -61,23 +61,20 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
 
     return (
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <div className="pb-5 mb-6 border-b border-solid border-[#f1f5f9]">
+            <div className="pb-5 mb-6 border-b border-[#f1f5f9]">
                 <h2 className="text-[19px] font-bold text-[#1f2937]">Thông tin cá nhân</h2>
-                <p className="text-[13px] text-[#6b7280] mt-1">
-                    Cập nhật thông tin liên hệ. Email và mã thành viên là thông tin cố định không thể thay đổi.
-                </p>
             </div>
 
-            {errorMsg && (
+            {error && (
                 <div className="mb-5 px-4 py-3 rounded-xl bg-[#fef2f2] border border-solid border-[#fecaca] text-[#b91c1c] text-[13px]">
-                    {errorMsg}
+                    {error}
                 </div>
             )}
 
-            {savedMsg && (
+            {savedMessage && (
                 <div className="mb-5 px-4 py-3 rounded-xl bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#0f5f27] text-[13px] flex items-center gap-2">
                     <CheckCircle2 size={17} className="shrink-0" />
-                    <span>{savedMsg}</span>
+                    <span>{savedMessage}</span>
                 </div>
             )}
 
@@ -85,7 +82,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
-                            Mã thành viên <span className="text-[#9ca3af] font-normal">(cố định)</span>
+                            Mã thành viên
                         </label>
                         <div className="relative flex items-center">
                             <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
@@ -106,7 +103,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
 
                     <div className="flex flex-col gap-2">
                         <label className="text-[13px] font-semibold text-[#374151]">
-                            Ngày tham gia <span className="text-[#9ca3af] font-normal">(cố định)</span>
+                            Ngày tham gia
                         </label>
                         <div className="relative flex items-center">
                             <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
@@ -128,7 +125,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
 
                 <div className="flex flex-col gap-2">
                     <label className="text-[13px] font-semibold text-[#374151]">
-                        Email đăng ký <span className="text-[#9ca3af] font-normal">(cố định, không thể sửa)</span>
+                        Email đăng ký
                     </label>
                     <div className="relative flex items-center">
                         <span className="absolute left-3.5 text-[#9ca3af] pointer-events-none flex items-center">
@@ -162,6 +159,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                                 placeholder="Nhập họ và tên"
                                 className={`${inputClass} pl-10 pr-4`}
+                                required
                             />
                         </div>
                     </div>
@@ -180,6 +178,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                                 placeholder="Nhập số điện thoại"
                                 className={`${inputClass} pl-10 pr-4`}
+                                required
                             />
                         </div>
                     </div>
@@ -197,6 +196,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                                 value={form.birthday}
                                 onChange={(e) => setForm({ ...form, birthday: e.target.value })}
                                 className={`${inputClass} pl-10 pr-4`}
+                                required
                             />
                         </div>
                     </div>
@@ -217,6 +217,7 @@ export default function ProfileInfoTab({ profile, onSave }: ProfileInfoTabProps)
                                         onChange={() =>
                                             setForm({ ...form, gender: opt.value as UserProfile["gender"] })
                                         }
+                                        required
                                         className="w-4 h-4 accent-[#197a35] cursor-pointer"
                                     />
                                     <span>{opt.label}</span>

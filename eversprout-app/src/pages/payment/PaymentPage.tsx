@@ -4,7 +4,8 @@ import { CircleCheck } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import { CartItem, formatPrice, getCart, getCartItemPrice } from "../../data/cart";
+import { CartItem, formatPrice, getCart, getCartItemPrice, saveCart } from "../../data/cart";
+import { createOrder } from "../../service/orderService";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
 import ShippingSection, { ShippingType } from "./components/ShippingSection";
 import PaymentMethodSection, { PaymentType } from "./components/PaymentMethodSection";
@@ -33,6 +34,7 @@ export default function PaymentPage() {
     const [couponInput, setCouponInput] = useState("MAMXANH10");
     const [appliedCoupon, setAppliedCoupon] = useState<string | null>("MAMXANH10");
     const [agreed, setAgreed] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [orderCode] = useState(() => "DH" + Math.floor(1000 + Math.random() * 9000));
 
@@ -50,14 +52,48 @@ export default function PaymentPage() {
         }
     };
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
+        if (submitting) {
+            return;
+        }
         if (!agreed) {
             alert("Vui lòng đồng ý điều khoản mua hàng trước khi đặt đơn!");
             return;
         }
-        setSubmitted(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        const userId = Number(localStorage.getItem("eversprout-user-id"));
+        const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
+        if (!isLoggedIn || !userId) {
+            alert("Vui lòng đăng nhập trước khi đặt hàng!");
+            navigate("/login");
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const now = new Date();
+            const date = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+            await createOrder({
+                userId,
+                code: orderCode,
+                date,
+                status: "shipping",
+                items: items.map((item) => ({
+                    productId: item.product.id,
+                    ...(item.variantId ? { variantId: item.variantId } : {}),
+                    quantity: item.quantity
+                })),
+                total
+            });
+            saveCart([]);
+            setSubmitted(true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch {
+            alert("Không thể lưu đơn hàng lên server. Vui lòng thử lại.");
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     // xly cart Empty

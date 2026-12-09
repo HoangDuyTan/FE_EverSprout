@@ -294,12 +294,5 @@
   ],
   "addresses": [],
   "cartItems": [
-    {
-      "productId": 1,
-      "variantId": "standard",
-      "quantity": 2,
-      "userId": 1,
-      "id": 1
-    }
   ]
 }

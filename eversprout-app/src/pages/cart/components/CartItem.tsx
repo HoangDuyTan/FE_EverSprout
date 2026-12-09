@@ -1,20 +1,26 @@
 import { Trash2 } from "lucide-react";
-
-import type { CartItem as CartItemType } from "../../../data/cart";
-import {formatPrice,getCartItemKey,getCartItemPrice} from "../../../data/cart";
+import { formatPrice } from "../../../data/cart";
+import type { ApiCartItem } from "../../../service/cartService";
 
 interface Props {
-    item: CartItemType;
-    onIncrease:(key: string) => void;
-    onDecrease:(key:string)=> void;
-    onRemove:(key: string) => void;
+    item: ApiCartItem;
+    onIncrease: (cartId: number) => void;
+    onDecrease: (cartId: number) => void;
+    onRemove: (cartId: number) => void;
     canIncrease: boolean;
+    disabled: boolean;
 }
 
-function CartItem({ item,onIncrease,onDecrease, onRemove, canIncrease }: Props) {
+function CartItem({
+      item,
+      onIncrease,
+      onDecrease,
+      onRemove,
+      canIncrease,
+      disabled
+    }: Props) {
     const product = item.product;
-    const itemKey = getCartItemKey(item);
-    const unitPrice = getCartItemPrice(item);
+    const unitPrice = item.unitPrice;
     const total = unitPrice * item.quantity;
 
     return (
@@ -24,27 +30,25 @@ function CartItem({ item,onIncrease,onDecrease, onRemove, canIncrease }: Props) 
                 <div>
                     <h3>{product.name}</h3>
                     <p>{product.category}</p>
-                    {item.variantName && ( <p>Kích thước: {item.variantName}</p>)}
+                    {item.variantName && (
+                        <p>Kích thước: {item.variantName}</p>
+                    )}
                     <span>{product.location}</span>
                 </div>
             </div>
-
             <div className="cart-item-price">
                 {formatPrice(unitPrice)}
             </div>
-
             <div className="cart-quantity">
-                <button type="button" disabled={item.quantity <= 1} onClick={() => onDecrease(itemKey)}> - </button>
+                <button type="button" onClick={() => onDecrease(item.id)} disabled={disabled || item.quantity <= 1}>-</button>
                 <span>{item.quantity}</span>
-                <button type="button" disabled={!canIncrease} onClick={() => onIncrease(itemKey)}>+ </button>
+                <button type="button" onClick={() => onIncrease(item.id)} disabled={disabled || !canIncrease}>+</button>
             </div>
-
             <div className="cart-item-total">
                 {formatPrice(total)}
             </div>
-
-            <button type="button" className="cart-remove" onClick={() => onRemove(itemKey)} aria-label={`Xóa ${product.name}`} >
-                <Trash2 size={17} />
+            <button type="button" className="cart-remove" onClick={() => onRemove(item.id)} disabled={disabled} aria-label={`Xóa ${product.name}`}>
+                <Trash2 size={17}/>
             </button>
         </div>
     );

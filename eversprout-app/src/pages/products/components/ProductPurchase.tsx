@@ -1,7 +1,7 @@
 import type { Product } from "../../../data/products";
-import { formatPrice,addProductToCart } from "../../../data/cart";
-import {useState} from "react";
-import {ShoppingCart,Zap } from "lucide-react";
+import { formatPrice } from "../../../data/cart";
+import { addCartItem, getCartUserId } from "../../../service/cartService";
+import {useState,useRef} from "react";
 import {useNavigate } from "react-router-dom";
 
 interface ProductPurchaseProps {
@@ -15,6 +15,8 @@ export default function ProductPurchase({
     const [selectedVariantId, setSelectedVariantId] = useState(product.variants?.[0]?.id ?? "standard");
     const [quantity, setQuantity] = useState(1);
     const [message, setMessage] = useState("");
+    const [adding, setAdding] = useState(false);
+    const addingRef = useRef(false);
     const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId);
     const price = selectedVariant?.price ?? product.price;
     const totalPrice = price * quantity;
@@ -32,24 +34,49 @@ export default function ProductPurchase({
         }
     }
 
-    function handleAddToCart() {
-        const success = addProductToCart(product,quantity,selectedVariant);
-        if (success) {
-            setMessage("Đã thêm sản phẩm vào giỏ hàng!");
-        } else {
-            setMessage("Số lượng vượt quá tồn kho.");
+    async function handleCartAction(buyNow: boolean) {
+        if (addingRef.current) return;
+
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > product.stock) {
+            setMessage("Số lượng sản phẩm không hợp lệ.");
+            return;
+        }
+
+        try {
+            getCartUserId();
+        } catch {
+            setMessage("Vui lòng đăng nhập để mua hàng.");
+            navigate("/login");
+            return;
+        }
+        addingRef.current = true;
+        setAdding(true);
+        setMessage("");
+
+        try {
+            await addCartItem(product, quantity, selectedVariant);
+            if (buyNow) {
+                navigate("/cart");
+            } else {
+                setMessage("Đã thêm sản phẩm vào giỏ hàng!");
+            }
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.");
+        } finally {
+            addingRef.current = false;
+            setAdding(false);
         }
     }
-    //nút mua ngay
+
+    function handleAddToCart() {
+        void handleCartAction(false);
+    }
+
     function handleBuyNow() {
-        const success = addProductToCart( product, quantity, selectedVariant);
-        if (success) {
-            navigate("/cart");
-        } else {
-            setMessage("Số lượng vượt quá tồn kho.");
-        }
+        void handleCartAction(true);
     }
     console.log("Variants:", product.variants);
+
     return (
         <div className="product-detail-info">
             <div className="purchase-category">
@@ -110,12 +137,22 @@ export default function ProductPurchase({
             </div>
 
             <div className="purchase-actions">
-                <button type="button" className="purchase-add-btn" onClick={handleAddToCart} disabled={product.stock <= 0} >
-                    <ShoppingCart size={18} />
-                    Thêm vào giỏ hàng
+                <button
+                    type="button"
+                    className="purchase-add-btn"
+                    onClick={handleAddToCart}
+                    disabled={adding || product.stock <= 0}
+                >
+                    {adding ? "Đang xử lý..." : "Thêm vào giỏ hàng"}
                 </button>
-                <button type="button" className="purchase-buy-btn" onClick={handleBuyNow} disabled={product.stock <= 0}>
-                    <Zap size={18} /> Mua ngay
+
+                <button
+                    type="button"
+                    className="purchase-buy-btn"
+                    onClick={handleBuyNow}
+                    disabled={adding || product.stock <= 0}
+                >
+                    Mua ngay
                 </button>
             </div>
             {message && ( <p className="purchase-message" role="status"> {message} </p>)}

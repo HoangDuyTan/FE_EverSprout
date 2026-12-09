@@ -4,11 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "concurrently --kill-others -n WEB,DB,AI -c cyan,green,magenta \"npm run dev\" \"npm run server\" \"npm run ai\"",
     "dev": "vite",
     "server": "json-server --watch db.json --port 3001 --host 127.0.0.1",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ai": "node scripts/start-ai.cjs"
   },
   "dependencies": {
     "axios": "^1.21.1",
@@ -27,6 +29,7 @@
     "oxlint": "^1.89.0",
       "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "concurrently": "^9.2.1"
   }
 }

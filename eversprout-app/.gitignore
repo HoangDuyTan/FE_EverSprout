@@ -26,3 +26,13 @@ dist-ssr
 # Graphify knowledge graph outputs
 graphify-out/
 
+
+# EverSprout AI
+.env
+ai/.env
+ai/.venv/
+ai/__pycache__/
+ai/data/embeddings.json
+ai/data/chunks.json
+ai/data/paper_text.txt
+ai/data/papers/*.pdf

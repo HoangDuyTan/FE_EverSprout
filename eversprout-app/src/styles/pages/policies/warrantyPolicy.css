@@ -1,0 +1,27 @@
+.es-warranty-policy .es-policy-content section {
+    border-bottom: 1px solid #e9eee8;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+.es-warranty-policy .es-policy-content section h2 {
+    color: #285d3a;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+.es-warranty-policy .es-policy-content section p, .es-warranty-policy .es-policy-content section li {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.9;
+}
+.es-warranty-policy .es-policy-content ul, .es-warranty-policy .es-policy-content ol {
+    padding-left: 25px;
+    margin-top: 10px;
+}
+
+.es-warranty-policy .es-policy-content li {
+    padding-left: 5px;
+    margin-bottom: 6px;
+}
+.es-warranty-policy .es-policy-content section:last-of-type {
+    border-bottom: none;
+}

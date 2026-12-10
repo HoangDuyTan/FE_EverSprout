@@ -1,0 +1,40 @@
+.es-terms-policy .es-policy-content section {
+    margin-bottom: 28px;
+    padding: 0 0 22px;
+    border-bottom: 1px solid #e9eee8;
+}
+.es-terms-policy .es-policy-content section h2 {
+    font-size: 19px;
+    color: #285d3a;
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+.es-terms-policy .es-policy-content section p {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 12px;
+}
+.es-terms-policy .es-policy-content section ul {
+    padding-left: 25px;
+    margin: 10px 0;
+}
+.es-terms-policy .es-policy-content section li {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.9;
+    margin-bottom: 7px;
+    padding-left: 5px;
+}
+.es-terms-policy .es-policy-content section a {
+    color: #34794b;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.es-terms-policy .es-policy-content section a:hover {
+    color: #245c38;
+}
+.es-terms-policy .es-policy-content section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 15px;
+}

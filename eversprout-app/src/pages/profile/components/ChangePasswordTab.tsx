@@ -81,9 +81,6 @@ export default function ChangePasswordTab() {
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-8 shadow-sm">
             <div className="pb-5 mb-6 border-b border-[#f1f5f9]">
                 <h2 className="text-[19px] font-bold text-[#1f2937]">Đổi mật khẩu</h2>
-                <p className="text-[13px] text-[#6b7280] mt-1">
-                    Cập nhật mật khẩu định kỳ để bảo vệ tài khoản của bạn.
-                </p>
             </div>
 
             {error && (

@@ -1,5 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -8,23 +8,34 @@ import { formatPrice } from "../../data/cart";
 import { ApiCartItem, clearCartItems, getCartItems, getCartUserId } from "../../service/cartService";
 import { getUserById } from "../../service/userService";
 import { getAddresses, SavedAddress } from "../../service/addressService";
-import { createOrder } from "../../service/orderService";
+import { createOrder, OrderData } from "../../service/orderService";
 import { calculateCart, COUPON_CODE } from "../../utils/cartCalculations";
+import { createVnpayPaymentUrl, verifyVnpayReturn } from "../../utils/vnpay";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
 import ShippingSection, { ShippingType } from "./components/ShippingSection";
 import PaymentMethodSection, { PaymentType } from "./components/PaymentMethodSection";
 import OrderSummary from "./components/OrderSummary";
-import VnpaySandboxModal from "./components/VnpaySandboxModal";
 import "./tailwind.css";
+
+const PENDING_VNPAY_KEY = "eversprout-pending-vnpay";
+
+interface PendingVnpayPayload {
+    orderCode: string;
+    recipient: RecipientInfo;
+    orderData: OrderData;
+}
 
 export default function PaymentPage() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const vnpayHandledRef = useRef(false);
 
     const [items, setItems] = useState<ApiCartItem[]>([]);
     const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
     const [selectedAddressId, setSelectedAddressId] = useState<number | "custom">("custom");
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
+    const [vnpayError, setVnpayError] = useState("");
 
     const [recipient, setRecipient] = useState<RecipientInfo>({
         fullName: "",
@@ -37,15 +48,15 @@ export default function PaymentPage() {
         note: ""
     });
 
-    const [shipping, setShipping] = useState<ShippingType>("standard");
+    const shipping: ShippingType = "standard";
     const [payment, setPayment] = useState<PaymentType>("cod");
     const [couponInput, setCouponInput] = useState("");
     const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
     const [agreed, setAgreed] = useState(true);
     const [submitting, setSubmitting] = useState(false);
-    const [showVnpayModal, setShowVnpayModal] = useState(false);
     const [submitted, setSubmitted] = useState(false);
-    const [orderCode] = useState(() => "DH" + Math.floor(1000 + Math.random() * 9000));
+    const [completedTotal, setCompletedTotal] = useState<number | null>(null);
+    const [orderCode, setOrderCode] = useState(() => "DH" + Math.floor(1000 + Math.random() * 9000));
 
     useEffect(() => {
         let active = true;
@@ -58,8 +69,64 @@ export default function PaymentPage() {
             return;
         }
 
-        Promise.all([getCartItems(), getUserById(userId), getAddresses(userId)])
-            .then(([cartItems, user, addresses]) => {
+        const vnpResponseCode = searchParams.get("vnp_ResponseCode");
+
+        const handleVnpayCallback = async () => {
+            if (!vnpResponseCode || vnpayHandledRef.current) {
+                return false;
+            }
+            vnpayHandledRef.current = true;
+
+            const rawPending = sessionStorage.getItem(PENDING_VNPAY_KEY);
+            sessionStorage.removeItem(PENDING_VNPAY_KEY);
+
+            const isValidSignature = await verifyVnpayReturn(searchParams);
+            if (!isValidSignature || vnpResponseCode !== "00" || !rawPending) {
+                if (active) {
+                    setVnpayError(
+                        vnpResponseCode === "24"
+                            ? "Bạn đã hủy giao dịch thanh toán trên cổng VNPAY."
+                            : `Thanh toán VNPAY không thành công (mã lỗi: ${vnpResponseCode}).`
+                    );
+                    navigate("/payment", { replace: true });
+                }
+                return false;
+            }
+
+            try {
+                const pending = JSON.parse(rawPending) as PendingVnpayPayload;
+                await createOrder(pending.orderData);
+                await clearCartItems();
+
+                if (active) {
+                    setOrderCode(pending.orderCode);
+                    setRecipient(pending.recipient);
+                    setPayment("vnpay");
+                    setCompletedTotal(pending.orderData.total);
+                    setSubmitted(true);
+                    setLoading(false);
+                    navigate("/payment", { replace: true });
+                }
+                return true;
+            } catch {
+                if (active) {
+                    setVnpayError("Thanh toán VNPAY thành công nhưng không thể lưu đơn hàng lên server.");
+                    navigate("/payment", { replace: true });
+                }
+                return false;
+            }
+        };
+
+        const loadCheckoutData = async () => {
+            const handled = await handleVnpayCallback();
+            if (handled || !active) return;
+
+            try {
+                const [cartItems, user, addresses] = await Promise.all([
+                    getCartItems(),
+                    getUserById(userId),
+                    getAddresses(userId)
+                ]);
                 if (!active) return;
 
                 setItems(cartItems);
@@ -87,20 +154,21 @@ export default function PaymentPage() {
                         email: user.email || ""
                     }));
                 }
-            })
-            .catch(() => {
+            } catch {
                 if (active) {
                     setLoadError("Không tải được dữ liệu thanh toán. Vui lòng kiểm tra JSON Server.");
                 }
-            })
-            .finally(() => {
+            } finally {
                 if (active) setLoading(false);
-            });
+            }
+        };
+
+        void loadCheckoutData();
 
         return () => {
             active = false;
         };
-    }, [navigate]);
+    }, [navigate, searchParams]);
 
     const handleSelectAddress = (id: number | "custom") => {
         setSelectedAddressId(id);
@@ -129,9 +197,8 @@ export default function PaymentPage() {
         }
     };
 
-    const { subtotal, shipping: baseShipping, discount } = calculateCart(items, Boolean(appliedCoupon));
-    const shippingFee = shipping === "express" ? 35000 : baseShipping;
-    const total = Math.max(0, subtotal - discount + shippingFee);
+    const { subtotal, shipping: shippingFee, discount, total } = calculateCart(items, Boolean(appliedCoupon));
+    const displayTotal = completedTotal ?? total;
 
     const handleApplyCoupon = () => {
         const code = couponInput.trim().toUpperCase();
@@ -142,8 +209,42 @@ export default function PaymentPage() {
         }
     };
 
-    const finalizeOrder = async (method: PaymentType) => {
+    const buildOrderPayload = (userId: number, method: PaymentType): OrderData => {
+        const now = new Date();
+        const date = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+        const fullAddress = `${recipient.address}, ${recipient.ward}, ${recipient.district}, ${recipient.city}`;
+
+        return {
+            userId,
+            code: orderCode,
+            date,
+            status: "shipping",
+            paymentMethod: method,
+            paymentStatus: method === "vnpay" ? "paid" : "pending",
+            shippingMethod: shipping,
+            recipient: {
+                fullName: recipient.fullName.trim(),
+                phone: recipient.phone.trim(),
+                email: recipient.email.trim(),
+                address: fullAddress,
+                note: recipient.note.trim()
+            },
+            items: items.map((item) => ({
+                productId: item.productId,
+                ...(item.variantId ? { variantId: item.variantId } : {}),
+                quantity: item.quantity
+            })),
+            total
+        };
+    };
+
+    const handleSubmit = async (e: FormEvent) => {
+        e.preventDefault();
         if (submitting) return;
+        if (!agreed) {
+            alert("Vui lòng đồng ý điều khoản mua hàng trước khi đặt đơn!");
+            return;
+        }
 
         let userId: number;
         try {
@@ -154,36 +255,36 @@ export default function PaymentPage() {
         }
 
         setSubmitting(true);
+        setVnpayError("");
+
+        if (payment === "vnpay") {
+            try {
+                const orderData = buildOrderPayload(userId, "vnpay");
+                const pending: PendingVnpayPayload = {
+                    orderCode,
+                    recipient,
+                    orderData
+                };
+                sessionStorage.setItem(PENDING_VNPAY_KEY, JSON.stringify(pending));
+
+                const vnpayUrl = await createVnpayPaymentUrl({
+                    orderCode,
+                    amount: total,
+                    returnUrl: `${window.location.origin}/payment`
+                });
+                window.location.href = vnpayUrl;
+            } catch {
+                sessionStorage.removeItem(PENDING_VNPAY_KEY);
+                setSubmitting(false);
+                alert("Không thể khởi tạo giao dịch VNPAY Sandbox.");
+            }
+            return;
+        }
+
         try {
-            const now = new Date();
-            const date = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
-            const fullAddress = `${recipient.address}, ${recipient.ward}, ${recipient.district}, ${recipient.city}`;
-
-            await createOrder({
-                userId,
-                code: orderCode,
-                date,
-                status: "shipping",
-                paymentMethod: method,
-                paymentStatus: method === "vnpay" ? "paid" : "pending",
-                shippingMethod: shipping,
-                recipient: {
-                    fullName: recipient.fullName.trim(),
-                    phone: recipient.phone.trim(),
-                    email: recipient.email.trim(),
-                    address: fullAddress,
-                    note: recipient.note.trim()
-                },
-                items: items.map((item) => ({
-                    productId: item.productId,
-                    ...(item.variantId ? { variantId: item.variantId } : {}),
-                    quantity: item.quantity
-                })),
-                total
-            });
-
+            await createOrder(buildOrderPayload(userId, "cod"));
             await clearCartItems();
-            setShowVnpayModal(false);
+            setCompletedTotal(total);
             setSubmitted(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
         } catch {
@@ -191,22 +292,6 @@ export default function PaymentPage() {
         } finally {
             setSubmitting(false);
         }
-    };
-
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
-        if (submitting) return;
-        if (!agreed) {
-            alert("Vui lòng đồng ý điều khoản mua hàng trước khi đặt đơn!");
-            return;
-        }
-
-        if (payment === "vnpay") {
-            setShowVnpayModal(true);
-            return;
-        }
-
-        void finalizeOrder("cod");
     };
 
     if (!loading && !loadError && items.length === 0 && !submitted) {
@@ -250,6 +335,12 @@ export default function PaymentPage() {
                             </span>
                         </div>
                     </div>
+
+                    {vnpayError && (
+                        <div className="mb-5 px-4 py-3 rounded-lg bg-[#fef2f2] border border-solid border-[#fecaca] text-[#b91c1c] text-[13.5px]">
+                            {vnpayError}
+                        </div>
+                    )}
 
                     {loading ? (
                         <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-10 text-center text-[#6b7280] text-[14px]">
@@ -301,7 +392,7 @@ export default function PaymentPage() {
                                 <div className="h-px bg-[#e5e7eb] my-1" />
                                 <div className="flex justify-between items-center">
                                     <span className="font-bold text-[#1f2937]">Tổng thanh toán</span>
-                                    <span className="font-bold text-[#197a35] text-[17px]">{formatPrice(total)}</span>
+                                    <span className="font-bold text-[#197a35] text-[17px]">{formatPrice(displayTotal)}</span>
                                 </div>
                             </div>
 
@@ -335,7 +426,7 @@ export default function PaymentPage() {
                                     onSelectAddress={handleSelectAddress}
                                     onChange={setRecipient}
                                 />
-                                <ShippingSection selected={shipping} onSelect={setShipping} />
+                                <ShippingSection shippingFee={shippingFee} />
                                 <PaymentMethodSection selected={payment} onSelect={setPayment} />
                             </div>
 
@@ -359,18 +450,6 @@ export default function PaymentPage() {
                     )}
                 </div>
             </main>
-
-            {showVnpayModal && (
-                <VnpaySandboxModal
-                    orderCode={orderCode}
-                    amount={total}
-                    processing={submitting}
-                    onConfirm={() => void finalizeOrder("vnpay")}
-                    onCancel={() => {
-                        if (!submitting) setShowVnpayModal(false);
-                    }}
-                />
-            )}
 
             <Footer />
         </>

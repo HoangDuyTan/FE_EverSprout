@@ -1,5 +1,5 @@
 import {useState, useEffect} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import {ChevronRight, Home, User} from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -22,7 +22,20 @@ const tabTitle: Record<ProfileTab, string> = {
 
 export default function ProfilePage() {
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState<ProfileTab>("info");
+    const [searchParams] = useSearchParams();
+    const tabParam = searchParams.get("tab") as ProfileTab | null;
+    const initialTab: ProfileTab =
+        tabParam && tabParam in tabTitle ? tabParam : "info";
+    const initialOrderCode = searchParams.get("order");
+
+    const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
+
+    const handleSelectTab = (tab: ProfileTab) => {
+        setActiveTab(tab);
+        if (searchParams.toString()) {
+            navigate("/profile", {replace: true});
+        }
+    };
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -99,7 +112,7 @@ export default function ProfilePage() {
                                 fullName={profile.fullName}
                                 email={profile.email}
                                 activeTab={activeTab}
-                                onSelectTab={setActiveTab}
+                                onSelectTab={handleSelectTab}
                                 onLogout={() => {
                                     localStorage.removeItem("eversprout-user-id");
                                     localStorage.removeItem("eversprout-logged-in");
@@ -112,7 +125,7 @@ export default function ProfilePage() {
                                     <ProfileInfoTab profile={profile} onSave={handleSave}/>
                                 )}
                                 {activeTab === "addresses" && <AddressBookTab/>}
-                                {activeTab === "orders" && <OrdersTab/>}
+                                {activeTab === "orders" && <OrdersTab initialOrderCode={initialOrderCode}/>}
                                 {activeTab === "password" && <ChangePasswordTab/>}
                             </div>
                         </div>

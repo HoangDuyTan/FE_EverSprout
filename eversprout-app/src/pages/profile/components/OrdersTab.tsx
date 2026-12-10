@@ -28,7 +28,11 @@ function isSameDayAsToday(dateStr: string): boolean {
     );
 }
 
-export default function OrdersTab() {
+interface OrdersTabProps {
+    initialOrderCode?: string | null;
+}
+
+export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
     const navigate = useNavigate();
     const userId = Number(localStorage.getItem("eversprout-user-id"));
     const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
@@ -52,8 +56,15 @@ export default function OrdersTab() {
 
         Promise.all([getOrdersByUserId(userId), getProducts()])
             .then(([orderData, productData]) => {
-                setOrders(orderData.filter((order) => Number(order.userId) === userId));
+                const userOrders = orderData.filter((order) => Number(order.userId) === userId);
+                setOrders(userOrders);
                 setProductsById(new Map(productData.map((product) => [product.id, product])));
+                if (initialOrderCode) {
+                    const targetOrder = userOrders.find((order) => order.code === initialOrderCode);
+                    if (targetOrder) {
+                        setSelectedOrder(targetOrder);
+                    }
+                }
             })
             .catch(() => {
                 setError("Không tải được danh sách đơn hàng. Kiểm tra JSON Server.");
@@ -61,7 +72,7 @@ export default function OrdersTab() {
             .finally(() => {
                 setLoading(false);
             });
-    }, [isLoggedIn, userId]);
+    }, [isLoggedIn, userId, initialOrderCode]);
 
     const handleCancelOrder = async (order: OrderRecord) => {
         if (order.status !== "shipping" || !isSameDayAsToday(order.date) || cancelling) {
@@ -87,6 +98,13 @@ export default function OrdersTab() {
 
     const canCancelSelected =
         selectedOrder?.status === "shipping" && isSameDayAsToday(selectedOrder.date);
+
+    const closeModal = () => {
+        setSelectedOrder(null);
+        if (initialOrderCode) {
+            navigate("/profile?tab=orders", { replace: true });
+        }
+    };
 
     return (
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
@@ -218,7 +236,7 @@ export default function OrdersTab() {
 
             {selectedOrder && (
                 <div
-                    onClick={() => setSelectedOrder(null)}
+                    onClick={closeModal}
                     className="fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4"
                 >
                     <div
@@ -246,7 +264,7 @@ export default function OrdersTab() {
 
                             <button
                                 type="button"
-                                onClick={() => setSelectedOrder(null)}
+                                onClick={closeModal}
                                 className="w-8 h-8 rounded-lg border border-solid border-[#e5e7eb] bg-white hover:bg-[#f3f4f6] text-[#6b7280] flex items-center justify-center cursor-pointer shrink-0"
                                 aria-label="Đóng"
                             >
@@ -355,7 +373,7 @@ export default function OrdersTab() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setSelectedOrder(null)}
+                                onClick={closeModal}
                                 className="h-[38px] px-4 bg-white hover:bg-[#f3f4f6] text-[#374151] border border-solid border-[#d1d5db] rounded-lg text-[13px] font-semibold transition cursor-pointer"
                             >
                                 Đóng

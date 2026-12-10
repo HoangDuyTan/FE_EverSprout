@@ -1,8 +1,8 @@
-import type { CartItem } from "../../../data/cart";
-import { formatPrice, getCartItemKey, getCartItemPrice } from "../../../data/cart";
+import { formatPrice } from "../../../data/cart";
+import type { ApiCartItem } from "../../../service/cartService";
 
 interface OrderSummaryProps {
-    items: CartItem[];
+    items: ApiCartItem[];
     subtotal: number;
     discount: number;
     shippingFee: number;
@@ -10,6 +10,8 @@ interface OrderSummaryProps {
     couponInput: string;
     appliedCoupon: string | null;
     agreed: boolean;
+    submitting?: boolean;
+    submitLabel?: string;
     onCouponInputChange: (value: string) => void;
     onApplyCoupon: () => void;
     onRemoveCoupon: () => void;
@@ -25,6 +27,8 @@ export default function OrderSummary({
     couponInput,
     appliedCoupon,
     agreed,
+    submitting = false,
+    submitLabel = "Đặt hàng",
     onCouponInputChange,
     onApplyCoupon,
     onRemoveCoupon,
@@ -41,10 +45,9 @@ export default function OrderSummary({
 
                 <div className="flex flex-col gap-3.5">
                     {items.map((item) => {
-                        const unitPrice = getCartItemPrice(item);
                         const detail = item.variantName || item.product.propagation;
                         return (
-                            <div key={getCartItemKey(item)} className="flex items-center gap-3">
+                            <div key={item.id} className="flex items-center gap-3">
                                 <img
                                     src={item.product.image}
                                     alt={item.product.name}
@@ -62,10 +65,10 @@ export default function OrderSummary({
 
                                 <div className="text-right shrink-0">
                                     <span className="block font-semibold text-[14px] text-[#1f2937]">
-                                        {formatPrice(unitPrice * item.quantity)}
+                                        {formatPrice(item.unitPrice * item.quantity)}
                                     </span>
                                     <span className="block text-[12px] text-[#9ca3af] mt-0.5">
-                                        {formatPrice(unitPrice)}
+                                        {formatPrice(item.unitPrice)}
                                     </span>
                                 </div>
                             </div>
@@ -92,7 +95,7 @@ export default function OrderSummary({
                         <div className="flex gap-2">
                             <input
                                 type="text"
-                                placeholder="Nhập mã giảm giá (MAMXANH10)"
+                                placeholder="Nhập mã giảm giá (MAXANH10)"
                                 value={couponInput}
                                 onChange={(e) => onCouponInputChange(e.target.value)}
                                 className="grow h-[40px] px-3 bg-white border border-solid border-[#d1d5db] rounded-lg text-[13px] uppercase focus:border-[#197a35] outline-none"
@@ -148,9 +151,10 @@ export default function OrderSummary({
 
                 <button
                     type="submit"
-                    className="w-full h-[46px] mt-5 px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 font-semibold text-[15px] rounded-lg transition cursor-pointer"
+                    disabled={submitting}
+                    className="w-full h-[46px] mt-5 px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 font-semibold text-[15px] rounded-lg transition cursor-pointer disabled:opacity-60"
                 >
-                    Đặt hàng ({formatPrice(total)})
+                    {submitting ? "Đang xử lý..." : `${submitLabel} (${formatPrice(total)})`}
                 </button>
             </div>
         </aside>

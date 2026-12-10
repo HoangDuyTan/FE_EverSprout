@@ -13,6 +13,16 @@ export interface OrderData {
     code: string;
     date: string;
     status: Exclude<OrderStatus, "all">;
+    paymentMethod?: "cod" | "vnpay";
+    paymentStatus?: "pending" | "paid";
+    shippingMethod?: "standard" | "express";
+    recipient?: {
+        fullName: string;
+        phone: string;
+        email: string;
+        address: string;
+        note: string;
+    };
     items: OrderItem[];
     total: number;
 }

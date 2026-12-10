@@ -1,71 +1,154 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import { CartItem, formatPrice, getCart, getCartItemPrice, saveCart } from "../../data/cart";
+import { formatPrice } from "../../data/cart";
+import { ApiCartItem, clearCartItems, getCartItems, getCartUserId } from "../../service/cartService";
+import { getUserById } from "../../service/userService";
+import { getAddresses, SavedAddress } from "../../service/addressService";
 import { createOrder } from "../../service/orderService";
+import { calculateCart, COUPON_CODE } from "../../utils/cartCalculations";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
 import ShippingSection, { ShippingType } from "./components/ShippingSection";
 import PaymentMethodSection, { PaymentType } from "./components/PaymentMethodSection";
 import OrderSummary from "./components/OrderSummary";
+import VnpaySandboxModal from "./components/VnpaySandboxModal";
 import "./tailwind.css";
-
 
 export default function PaymentPage() {
     const navigate = useNavigate();
 
-    const [items] = useState<CartItem[]>(getCart);
+    const [items, setItems] = useState<ApiCartItem[]>([]);
+    const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+    const [selectedAddressId, setSelectedAddressId] = useState<number | "custom">("custom");
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
 
     const [recipient, setRecipient] = useState<RecipientInfo>({
         fullName: "",
         phone: "",
         email: "",
         city: "TP. Hồ Chí Minh",
-        district: "Huyện Củ Chi",
-        ward: "Xã Tân An Hội",
+        district: "",
+        ward: "",
         address: "",
         note: ""
     });
 
     const [shipping, setShipping] = useState<ShippingType>("standard");
     const [payment, setPayment] = useState<PaymentType>("cod");
-    const [couponInput, setCouponInput] = useState("MAMXANH10");
-    const [appliedCoupon, setAppliedCoupon] = useState<string | null>("MAMXANH10");
+    const [couponInput, setCouponInput] = useState("");
+    const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
     const [agreed, setAgreed] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [showVnpayModal, setShowVnpayModal] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [orderCode] = useState(() => "DH" + Math.floor(1000 + Math.random() * 9000));
 
-    const subtotal = items.reduce((sum, item) => sum + getCartItemPrice(item) * item.quantity, 0);
-    const discount = appliedCoupon ? Math.round(subtotal * 0.1) : 0;
-    const shippingFee = shipping === "express" ? 35000 : 0;
-    const total = subtotal - discount + shippingFee;
+    useEffect(() => {
+        let active = true;
+        let userId: number;
+
+        try {
+            userId = getCartUserId();
+        } catch {
+            navigate("/login", { replace: true });
+            return;
+        }
+
+        Promise.all([getCartItems(), getUserById(userId), getAddresses(userId)])
+            .then(([cartItems, user, addresses]) => {
+                if (!active) return;
+
+                setItems(cartItems);
+                setSavedAddresses(addresses);
+
+                const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0];
+                if (defaultAddr) {
+                    setSelectedAddressId(defaultAddr.id);
+                    setRecipient({
+                        fullName: defaultAddr.receiver,
+                        phone: defaultAddr.phone,
+                        email: user.email || "",
+                        city: defaultAddr.city,
+                        district: defaultAddr.district,
+                        ward: defaultAddr.ward,
+                        address: defaultAddr.street,
+                        note: ""
+                    });
+                } else {
+                    setSelectedAddressId("custom");
+                    setRecipient((prev) => ({
+                        ...prev,
+                        fullName: user.fullName || "",
+                        phone: user.phone || "",
+                        email: user.email || ""
+                    }));
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setLoadError("Không tải được dữ liệu thanh toán. Vui lòng kiểm tra JSON Server.");
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [navigate]);
+
+    const handleSelectAddress = (id: number | "custom") => {
+        setSelectedAddressId(id);
+        if (id === "custom") {
+            setRecipient((prev) => ({
+                ...prev,
+                city: "",
+                district: "",
+                ward: "",
+                address: ""
+            }));
+            return;
+        }
+
+        const found = savedAddresses.find((a) => a.id === id);
+        if (found) {
+            setRecipient((prev) => ({
+                ...prev,
+                fullName: found.receiver,
+                phone: found.phone,
+                city: found.city,
+                district: found.district,
+                ward: found.ward,
+                address: found.street
+            }));
+        }
+    };
+
+    const { subtotal, shipping: baseShipping, discount } = calculateCart(items, Boolean(appliedCoupon));
+    const shippingFee = shipping === "express" ? 35000 : baseShipping;
+    const total = Math.max(0, subtotal - discount + shippingFee);
 
     const handleApplyCoupon = () => {
         const code = couponInput.trim().toUpperCase();
-        if (code === "MAMXANH10" || code === "EVERSPROUT") {
+        if (code === COUPON_CODE || code === "MAMXANH10" || code === "EVERSPROUT") {
             setAppliedCoupon(code);
         } else if (code) {
             alert("Mã giảm giá không hợp lệ!");
         }
     };
 
-    const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault();
-        if (submitting) {
-            return;
-        }
-        if (!agreed) {
-            alert("Vui lòng đồng ý điều khoản mua hàng trước khi đặt đơn!");
-            return;
-        }
+    const finalizeOrder = async (method: PaymentType) => {
+        if (submitting) return;
 
-        const userId = Number(localStorage.getItem("eversprout-user-id"));
-        const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
-        if (!isLoggedIn || !userId) {
-            alert("Vui lòng đăng nhập trước khi đặt hàng!");
+        let userId: number;
+        try {
+            userId = getCartUserId();
+        } catch {
             navigate("/login");
             return;
         }
@@ -74,19 +157,33 @@ export default function PaymentPage() {
         try {
             const now = new Date();
             const date = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+            const fullAddress = `${recipient.address}, ${recipient.ward}, ${recipient.district}, ${recipient.city}`;
+
             await createOrder({
                 userId,
                 code: orderCode,
                 date,
                 status: "shipping",
+                paymentMethod: method,
+                paymentStatus: method === "vnpay" ? "paid" : "pending",
+                shippingMethod: shipping,
+                recipient: {
+                    fullName: recipient.fullName.trim(),
+                    phone: recipient.phone.trim(),
+                    email: recipient.email.trim(),
+                    address: fullAddress,
+                    note: recipient.note.trim()
+                },
                 items: items.map((item) => ({
-                    productId: item.product.id,
+                    productId: item.productId,
                     ...(item.variantId ? { variantId: item.variantId } : {}),
                     quantity: item.quantity
                 })),
                 total
             });
-            saveCart([]);
+
+            await clearCartItems();
+            setShowVnpayModal(false);
             setSubmitted(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
         } catch {
@@ -96,8 +193,23 @@ export default function PaymentPage() {
         }
     };
 
-    // xly cart Empty
-    if (items.length === 0) {
+    const handleSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        if (submitting) return;
+        if (!agreed) {
+            alert("Vui lòng đồng ý điều khoản mua hàng trước khi đặt đơn!");
+            return;
+        }
+
+        if (payment === "vnpay") {
+            setShowVnpayModal(true);
+            return;
+        }
+
+        void finalizeOrder("cod");
+    };
+
+    if (!loading && !loadError && items.length === 0 && !submitted) {
         return <Navigate to="/cart" replace />;
     }
 
@@ -139,7 +251,22 @@ export default function PaymentPage() {
                         </div>
                     </div>
 
-                    {submitted ? (
+                    {loading ? (
+                        <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-10 text-center text-[#6b7280] text-[14px]">
+                            Đang tải thông tin thanh toán...
+                        </div>
+                    ) : loadError ? (
+                        <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-10 text-center">
+                            <p className="text-[#b91c1c] text-[14px] mb-4">{loadError}</p>
+                            <button
+                                type="button"
+                                onClick={() => navigate("/cart")}
+                                className="h-[40px] px-5 bg-[#197a35] text-white border-0 rounded-lg text-[14px] font-semibold cursor-pointer"
+                            >
+                                Quay lại giỏ hàng
+                            </button>
+                        </div>
+                    ) : submitted ? (
                         <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-8 max-w-[580px] mx-auto text-center">
                             <div className="w-14 h-14 bg-[#e8f5e9] text-[#197a35] rounded-full flex items-center justify-center mx-auto mb-4">
                                 <CircleCheck size={32} />
@@ -166,7 +293,9 @@ export default function PaymentPage() {
                                 <div className="flex justify-between gap-4">
                                     <span className="text-[#6b7280] shrink-0">Thanh toán</span>
                                     <span className="font-medium text-[#1f2937] text-right">
-                                        {payment === "cod" ? "Thanh toán khi nhận hàng (COD)" : "Chuyển khoản VietQR"}
+                                        {payment === "cod"
+                                            ? "Thanh toán khi nhận hàng (COD)"
+                                            : "VNPAY Sandbox (Đã thanh toán)"}
                                     </span>
                                 </div>
                                 <div className="h-px bg-[#e5e7eb] my-1" />
@@ -179,17 +308,17 @@ export default function PaymentPage() {
                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                                 <button
                                     type="button"
-                                    onClick={() => navigate("/products")}
+                                    onClick={() => navigate(`/profile?tab=orders&order=${orderCode}`)}
                                     className="h-[42px] px-5 bg-[#197a35] hover:bg-[#0f5f27] text-white border-0 rounded-lg font-semibold text-[14px] transition cursor-pointer"
                                 >
-                                    Tiếp tục mua sắm
+                                    Xem chi tiết đơn hàng
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => navigate("/")}
+                                    onClick={() => navigate("/products")}
                                     className="h-[42px] px-5 bg-white hover:bg-[#f3f4f6] text-[#374151] border border-solid border-[#d1d5db] rounded-lg font-semibold text-[14px] transition cursor-pointer"
                                 >
-                                    Về trang chủ
+                                    Tiếp tục mua sắm
                                 </button>
                             </div>
                         </div>
@@ -199,13 +328,15 @@ export default function PaymentPage() {
                             className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_440px] gap-6 items-start"
                         >
                             <div className="flex flex-col gap-5 min-w-0">
-                                <RecipientForm data={recipient} onChange={setRecipient} />
-                                <ShippingSection selected={shipping} onSelect={setShipping} />
-                                <PaymentMethodSection
-                                    selected={payment}
-                                    phone={recipient.phone}
-                                    onSelect={setPayment}
+                                <RecipientForm
+                                    data={recipient}
+                                    savedAddresses={savedAddresses}
+                                    selectedAddressId={selectedAddressId}
+                                    onSelectAddress={handleSelectAddress}
+                                    onChange={setRecipient}
                                 />
+                                <ShippingSection selected={shipping} onSelect={setShipping} />
+                                <PaymentMethodSection selected={payment} onSelect={setPayment} />
                             </div>
 
                             <OrderSummary
@@ -217,6 +348,8 @@ export default function PaymentPage() {
                                 couponInput={couponInput}
                                 appliedCoupon={appliedCoupon}
                                 agreed={agreed}
+                                submitting={submitting}
+                                submitLabel={payment === "vnpay" ? "Thanh toán qua VNPAY" : "Đặt hàng"}
                                 onCouponInputChange={setCouponInput}
                                 onApplyCoupon={handleApplyCoupon}
                                 onRemoveCoupon={() => setAppliedCoupon(null)}
@@ -226,6 +359,18 @@ export default function PaymentPage() {
                     )}
                 </div>
             </main>
+
+            {showVnpayModal && (
+                <VnpaySandboxModal
+                    orderCode={orderCode}
+                    amount={total}
+                    processing={submitting}
+                    onConfirm={() => void finalizeOrder("vnpay")}
+                    onCancel={() => {
+                        if (!submitting) setShowVnpayModal(false);
+                    }}
+                />
+            )}
 
             <Footer />
         </>

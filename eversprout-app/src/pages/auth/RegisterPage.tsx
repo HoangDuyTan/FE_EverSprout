@@ -210,7 +210,7 @@ export default function RegisterPage() {
                                         <input
                                             id="register-email"
                                             type="email"
-                                            placeholder="nhapemail@vidu.com (Nhận lịch nhắc chăm sóc cây)"
+                                            placeholder="vidu@gmail.com"
                                             value={email}
                                             onChange={(e) => {setEmail(e.target.value); setError("");}}
                                             autoComplete="email"
@@ -247,7 +247,7 @@ export default function RegisterPage() {
                                                 {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                                             </button>
                                         </div>
-                                        <p className="auth-field-hint">6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
+
                                     </div>
 
                                     <div className="auth-field">
@@ -280,6 +280,7 @@ export default function RegisterPage() {
                                         </div>
                                     </div>
                                 </div>
+                                <p className="auth-field-hint">Mật khẩu 6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
 
                                 <label className="auth-checkbox-label">
                                     <input

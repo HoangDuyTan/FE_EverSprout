@@ -210,7 +210,7 @@ export default function AddressBookTab() {
     return (
         <section className="bg-white border border-solid border-[#cbd5e1] rounded-2xl p-6 sm:p-8 shadow-sm">
             <div
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-solid border-[#e2e8f0]">
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#e2e8f0]">
                 <div>
                     <h2 className="text-[19px] font-bold text-[#1f2937]">
                         Sổ địa chỉ nhận hàng

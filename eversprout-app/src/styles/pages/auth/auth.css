@@ -332,12 +332,6 @@
     font-size: 12px;
 }
 
-.auth-social-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
 .auth-social-btn {
     height: 42px;
     display: flex;
@@ -492,9 +486,6 @@
     }
 
     .auth-form-row,
-    .auth-social-grid {
-        grid-template-columns: 1fr;
-    }
 
     .auth-form-panel {
         padding: 28px 20px;

@@ -70,7 +70,7 @@ export default function LoginPage() {
 
             setTimeout(() => {
                 navigate("/");
-            }, 1400);
+            }, 900);
 
         } catch {
             setError("Không thể kết nối đến server. Vui lòng thử lại.");
@@ -135,7 +135,7 @@ export default function LoginPage() {
                                         <input
                                             id="login-identifier"
                                             type="text"
-                                            placeholder="Nhập email hoặc SĐT đặt cây (VD: 0901234567)"
+                                            placeholder="Nhập email hoặc SĐT"
                                             value={identifier}
                                             onChange={(e) => {setIdentifier(e.target.value); setError("");}}
                                             autoComplete="username"
@@ -198,26 +198,15 @@ export default function LoginPage() {
                                 <span>Hoặc đăng nhập nhanh bằng</span>
                             </div>
 
-                            <div className="auth-social-grid">
-                                <button
-                                    type="button"
-                                    className="auth-social-btn"
-                                    onClick={() =>
-                                        setSuccessMessage("Đang kết nối cổng xác thực Google của EverSprout...")
-                                    }
-                                >
-                                    <span>Google</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    className="auth-social-btn"
-                                    onClick={() =>
-                                        setSuccessMessage("Đang kết nối cổng xác thực Facebook của EverSprout...")
-                                    }
-                                >
-                                    <span>Facebook</span>
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                className="auth-social-btn"
+                                onClick={() =>
+                                    setSuccessMessage("Cổng xác thực Google của EverSprout đang phát triển")
+                                }
+                            >
+                                <span>Google</span>
+                            </button>
 
                             <div className="auth-footer-switch">
                                 Bạn mới biết đến sàn cây giống EverSprout?

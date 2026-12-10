@@ -283,30 +283,253 @@
       "id": 1
     },
     {
+      "fullName": "Nguyễn Thiết Hinh",
+      "email": "hinh@gmail.com",
+      "phone": "0866501452",
+      "password": "Hinh@21012005",
+      "birthday": "2005-01-21",
+      "gender": "male",
+      "id": 2
+    },
+    {
       "fullName": "Nguyễn Hoàng Thái",
       "email": "nguyenhoangthai@gmail.com",
       "phone": "0352412845",
       "password": "T123456",
       "birthday": "",
       "gender": "other",
+      "id": 3
+    }
+  ],
+  "addresses": [
+    {
+      "userId": 2,
+      "receiver": "Nguyễn Thiết Hinh",
+      "phone": "0866501452",
+      "city": "TP. Hồ Chí Minh",
+      "district": "Quận 1",
+      "ward": "Phường Bến Nghé",
+      "street": "nhà số 7/21",
+      "isDefault": true,
+      "id": 1
+    },
+    {
+      "userId": 2,
+      "receiver": "nguyen van a",
+      "phone": "0987654321",
+      "city": "TP. Hồ Chí Minh",
+      "district": "Quận 1",
+      "ward": "Phường Bến Nghé",
+      "street": "67/21",
+      "isDefault": false,
       "id": 2
     }
   ],
-  "addresses": [],
-  "cartItems": [
+  "orders": [
+    {
+      "id": 1,
+      "userId": 2,
+      "code": "DH2401",
+      "date": "26/11/2026",
+      "status": "shipping",
+      "items": [
+        {
+          "productId": 1,
+          "quantity": 2
+        },
+        {
+          "productId": 2,
+          "quantity": 1
+        }
+      ],
+      "total": 175000
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "code": "DH2389",
+      "date": "19/11/2026",
+      "status": "completed",
+      "items": [
+        {
+          "productId": 3,
+          "quantity": 3
+        }
+      ],
+      "total": 165000
+    },
     {
       "userId": 2,
+      "code": "DH3380",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "vnpay",
+      "paymentStatus": "paid",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 12, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 8,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 115000,
+      "id": 3
+    },
+    {
+      "userId": 2,
+      "code": "DH3850",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 4,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 110000,
+      "id": 4
+    },
+    {
+      "userId": 2,
+      "code": "DH3606",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": "giao lẹ lẹ nha"
+      },
+      "items": [
+        {
+          "productId": 12,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 45000,
+      "id": 5
+    },
+    {
+      "userId": 2,
+      "code": "DH3135",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 10,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 55000,
+      "id": 6
+    },
+    {
+      "userId": 2,
+      "code": "DH1226",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 8,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 115000,
+      "id": 7
+    },
+    {
+      "userId": 2,
+      "code": "DH5949",
+      "date": "10/12/2026",
+      "status": "cancelled",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 4,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 110000,
+      "id": 8
+    }
+  ],
+  "cartItems": [
+    {
+      "userId": 3,
       "productId": 4,
       "variantId": "standard",
       "quantity": 2,
       "id": 1
     },
     {
-      "userId": 2,
+      "userId": 3,
       "productId": 11,
       "variantId": "standard",
       "quantity": 1,
       "id": 3
+    },
+    {
+      "userId": 2,
+      "productId": 10,
+      "variantId": "standard",
+      "quantity": 1,
+      "id": 4
     }
   ]
 }

@@ -48,9 +48,9 @@ export default function ChangePasswordTab() {
             return;
         }
 
-        const id = Number(localStorage.getItem("eversprout-user-id"));
+        const userId = Number(localStorage.getItem("eversprout-user-id"));
 
-        if (!id) {
+        if (!userId) {
             setError("Vui lòng đăng nhập lại.");
             return;
         }
@@ -58,7 +58,7 @@ export default function ChangePasswordTab() {
         setLoading(true);
 
         try {
-            const success = await changePassword(id, currentPassword, newPassword);
+            const success = await changePassword(userId, currentPassword, newPassword);
 
             if (!success) {
                 setError("Mật khẩu hiện tại không đúng.");
@@ -79,7 +79,7 @@ export default function ChangePasswordTab() {
 
     return (
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <div className="pb-5 mb-6 border-b border-solid border-[#f1f5f9]">
+            <div className="pb-5 mb-6 border-b border-[#f1f5f9]">
                 <h2 className="text-[19px] font-bold text-[#1f2937]">Đổi mật khẩu</h2>
                 <p className="text-[13px] text-[#6b7280] mt-1">
                     Cập nhật mật khẩu định kỳ để bảo vệ tài khoản của bạn.

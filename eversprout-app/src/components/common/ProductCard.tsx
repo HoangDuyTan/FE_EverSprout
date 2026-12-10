@@ -7,6 +7,8 @@ import type {Product} from "../../data/products";
 import {isFavorite, toggleFavorite} from "../../data/favorites";
 import { getProductById } from "../../service/productService";
 import { addCartItem, getCartUserId } from "../../service/cartService";
+import CartToast from "./CartToast";
+import { useCartToast } from "../../hooks/useCartToast";
 
 export default function ProductCard(product: Product) {
     const {id, image, name, scientificName, price, rating, sold, tag, stock} = product;
@@ -14,14 +16,14 @@ export default function ProductCard(product: Product) {
     const [favorite, setFavorite] = useState(() => isFavorite(id));
     const [adding, setAdding] = useState(false);
     const addingRef = useRef(false);
+    const { toast, showToast } = useCartToast();
 
     async function handleAddToCart(buyNow = false) {
         if (addingRef.current) return;
         try {
             getCartUserId();
         } catch {
-            alert("Vui lòng đăng nhập để mua hàng.");
-            navigate("/login");
+            showToast("Vui lòng đăng nhập trước khi thêm vào giỏ hàng.", "warning");
             return;
         }
         addingRef.current = true;
@@ -32,10 +34,10 @@ export default function ProductCard(product: Product) {
             if (buyNow) {
                 navigate("/cart");
             } else {
-                alert("Đã thêm sản phẩm vào giỏ hàng!");
+                showToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
             }
         } catch (error) {
-            alert(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.");
+            showToast(error instanceof Error ? error.message : "Không thể thêm sản phẩm.", "error");
         } finally {
             addingRef.current = false;
             setAdding(false);
@@ -59,6 +61,7 @@ export default function ProductCard(product: Product) {
 
     return (
         <article className="product-card">
+            <CartToast toast={toast} />
             <div className="product-card-image-wrapper">
                 <img src={image} alt={name} className="product-card-image" loading="lazy"/>
                 {tag && (<span className="product-card-tag">{tag}</span>)}

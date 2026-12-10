@@ -3,6 +3,8 @@ import { formatPrice } from "../../../data/cart";
 import { addCartItem, getCartUserId } from "../../../service/cartService";
 import {useState,useRef} from "react";
 import {useNavigate } from "react-router-dom";
+import CartToast from "../../../components/common/CartToast";
+import { useCartToast } from "../../../hooks/useCartToast";
 
 interface ProductPurchaseProps {
     product: Product;
@@ -22,6 +24,7 @@ export default function ProductPurchase({
     const totalPrice = price * quantity;
     const showDiscount =selectedVariantId === "standard" && product.oldPrice > price;
     const discountPercent = showDiscount ? Math.round(((product.oldPrice - price) / product.oldPrice) * 100): 0;
+    const { toast, showToast } = useCartToast();
     // tăng/ giảm sluong
     function increaseQuantity() {
         if (quantity < product.stock) {
@@ -45,8 +48,7 @@ export default function ProductPurchase({
         try {
             getCartUserId();
         } catch {
-            setMessage("Vui lòng đăng nhập để mua hàng.");
-            navigate("/login");
+            showToast("Vui lòng đăng nhập trước khi thêm vào giỏ hàng.", "warning");
             return;
         }
         addingRef.current = true;
@@ -58,10 +60,10 @@ export default function ProductPurchase({
             if (buyNow) {
                 navigate("/cart");
             } else {
-                setMessage("Đã thêm sản phẩm vào giỏ hàng!");
+                showToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
             }
         } catch (error) {
-            setMessage(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.");
+            showToast(error instanceof Error   ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.", "error");
         } finally {
             addingRef.current = false;
             setAdding(false);

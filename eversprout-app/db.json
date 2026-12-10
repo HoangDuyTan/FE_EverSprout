@@ -296,17 +296,17 @@
   "cartItems": [
     {
       "userId": 2,
-      "productId": 4,
+      "productId": 10,
       "variantId": "standard",
-      "quantity": 2,
-      "id": 1
+      "quantity": 1,
+      "id": 4
     },
     {
       "userId": 2,
-      "productId": 11,
+      "productId": 12,
       "variantId": "standard",
       "quantity": 1,
-      "id": 3
+      "id": 5
     }
   ]
 }

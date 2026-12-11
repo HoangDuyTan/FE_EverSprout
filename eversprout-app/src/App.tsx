@@ -15,12 +15,16 @@ import FavoritesPage from "./pages/favorites/FavoritesPage";
 import PaymentPage from "./pages/payment/PaymentPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import CategoryPage from "./pages/categories/CategoryPage";
+import WarrantyPolicyPage from "./pages/policies/WarrantyPolicyPage";
+import TermsOfServicePage from "./pages/policies/TermsOfServicePage";
+import ScrollToTop from "./components/common/ScrollToTop";
 
 import "./styles/globals.css";
 
 function App() {
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginPage />} />
@@ -40,6 +44,8 @@ function App() {
                 <Route path="/contact" element={<ContactPage/>}/>
                 <Route path="/payment" element={<PaymentPage/>}/>
                 <Route path="/profile" element={<ProfilePage/>}/>
+                <Route path="/chinh-sach-bao-hanh" element={<WarrantyPolicyPage />}/>
+                <Route path="/dieu-khoan-dich-vu" element={<TermsOfServicePage />}/>
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
 

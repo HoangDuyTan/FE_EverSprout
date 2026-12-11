@@ -28,7 +28,7 @@ export default function RegisterPage() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [agreePolicy, setAgreePolicy] = useState(true);
+    const [agreePolicy, setAgreePolicy] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
@@ -161,7 +161,10 @@ export default function RegisterPage() {
                                                 type="text"
                                                 placeholder="Nguyễn Văn A"
                                                 value={fullName}
-                                                onChange={(e) => {setFullName(e.target.value); setError("");}}
+                                                onChange={(e) => {
+                                                    setFullName(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoComplete="name"
                                             />
                                         </div>
@@ -182,7 +185,10 @@ export default function RegisterPage() {
                                                 type="tel"
                                                 placeholder="0901 234 567"
                                                 value={phone}
-                                                onChange={(e) => {setPhone(e.target.value); setError("");}}
+                                                onChange={(e) => {
+                                                    setPhone(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoComplete="tel"
                                             />
                                         </div>
@@ -204,7 +210,10 @@ export default function RegisterPage() {
                                             type="email"
                                             placeholder="vidu@gmail.com"
                                             value={email}
-                                            onChange={(e) => {setEmail(e.target.value); setError("");}}
+                                            onChange={(e) => {
+                                                setEmail(e.target.value);
+                                                setError("");
+                                            }}
                                             autoComplete="email"
                                         />
                                     </div>
@@ -226,7 +235,10 @@ export default function RegisterPage() {
                                                 type={showPassword ? "text" : "password"}
                                                 placeholder="Tối thiểu 6 ký tự"
                                                 value={password}
-                                                onChange={(e) => {setPassword(e.target.value); setError("");}}
+                                                onChange={(e) => {
+                                                    setPassword(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoComplete="new-password"
                                             />
                                             <button
@@ -257,7 +269,10 @@ export default function RegisterPage() {
                                                 type={showConfirmPassword ? "text" : "password"}
                                                 placeholder="Nhập lại mật khẩu"
                                                 value={confirmPassword}
-                                                onChange={(e) => {setConfirmPassword(e.target.value); setError("");}}
+                                                onChange={(e) => {
+                                                    setConfirmPassword(e.target.value);
+                                                    setError("");
+                                                }}
                                                 autoComplete="new-password"
                                             />
                                             <button
@@ -272,19 +287,33 @@ export default function RegisterPage() {
                                         </div>
                                     </div>
                                 </div>
-                                <p className="auth-field-hint">Mật khẩu 6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
-
-                                <label className="auth-checkbox-label">
+                                <p className="auth-field-hint">Mật khẩu 6–64 ký tự, gồm chữ và số, không chứa khoảng
+                                    trắng.</p>
+                                <div className="auth-checkbox-label">
                                     <input
+                                        id="register-agree-policy"
                                         type="checkbox"
                                         checked={agreePolicy}
-                                        onChange={(e) => setAgreePolicy(e.target.checked)}
+                                        onChange={(e) => {
+                                            setAgreePolicy(e.target.checked);
+                                            setError("");
+                                        }}
                                     />
                                     <span>
-                                        Tôi đồng ý với <a href="#terms">Điều khoản dịch vụ</a> và{" "}
-                                        <a href="#warranty">Chính sách bảo hành cây sống 1 đổi 1</a> của EverSprout.
+                                        <label htmlFor="register-agree-policy">
+                                            Tôi đã đọc và đồng ý với{" "}
+                                        </label>
+                                        <Link to="/dieu-khoan-dich-vu" target="_blank" rel="noopener noreferrer">
+                                            Điều khoản dịch vụ
+                                        </Link>
+                                        {" "}và{" "}
+                                        <Link to="/chinh-sach-bao-hanh" target="_blank" rel="noopener noreferrer">
+                                            Chính sách bảo hành 1 đổi 1
+                                        </Link>
+                                        {" "}của EverSprout.
                                     </span>
-                                </label>
+                                </div>
+
 
                                 <button type="submit" className="auth-submit-btn" disabled={loading}>
                                     <span>{loading ? "Đang đăng ký..." : "Đăng ký & Nhận ưu đãi 10%"}</span>

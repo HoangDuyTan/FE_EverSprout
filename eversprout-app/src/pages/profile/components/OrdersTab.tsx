@@ -56,7 +56,26 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
 
         Promise.all([getOrdersByUserId(userId), getProducts()])
             .then(([orderData, productData]) => {
-                const userOrders = orderData.filter((order) => Number(order.userId) === userId);
+                const userOrders = orderData
+                    .filter((order) => Number(order.userId) === userId)
+                    .sort((a, b) => {
+                        const [dayA, monthA, yearA] = a.date.split("/");
+                        const [dayB, monthB, yearB] = b.date.split("/");
+
+                        const dateA = new Date(
+                            Number(yearA),
+                            Number(monthA) - 1,
+                            Number(dayA)
+                        );
+
+                        const dateB = new Date(
+                            Number(yearB),
+                            Number(monthB) - 1,
+                            Number(dayB)
+                        );
+
+                        return dateB.getTime() - dateA.getTime();
+                    });
                 setOrders(userOrders);
                 setProductsById(new Map(productData.map((product) => [product.id, product])));
                 if (initialOrderCode) {
@@ -108,11 +127,8 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
 
     return (
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
-            <h2 className="text-[18px] font-bold text-[#1f2937]">Đơn hàng của tôi</h2>
-            <p className="text-[13px] text-[#6b7280] mt-1 mb-4">
-                Nhấn vào từng đơn hàng để xem chi tiết sản phẩm.
-            </p>
-            <div className="h-px bg-[#e5e7eb] mb-5" />
+            <h2 className="text-[18px] font-bold text-[#1f2937] mb-5">Đơn hàng của tôi</h2>
+            <div className="h-px bg-[#e5e7eb] mb-5 mt-5" />
 
             <div className="flex items-center gap-2 flex-wrap mb-5">
                 {[

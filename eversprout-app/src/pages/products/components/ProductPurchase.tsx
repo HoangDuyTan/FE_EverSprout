@@ -16,7 +16,6 @@ export default function ProductPurchase({
     const navigate = useNavigate();
     const [selectedVariantId, setSelectedVariantId] = useState(product.variants?.[0]?.id ?? "standard");
     const [quantity, setQuantity] = useState(1);
-    const [message, setMessage] = useState("");
     const [adding, setAdding] = useState(false);
     const addingRef = useRef(false);
     const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId);
@@ -41,7 +40,7 @@ export default function ProductPurchase({
         if (addingRef.current) return;
 
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > product.stock) {
-            setMessage("Số lượng sản phẩm không hợp lệ.");
+            showToast("Số lượng sản phẩm không hợp lệ.", "error");
             return;
         }
 
@@ -53,22 +52,23 @@ export default function ProductPurchase({
         }
         addingRef.current = true;
         setAdding(true);
-        setMessage("");
 
         try {
             await addCartItem(product, quantity, selectedVariant);
+
             if (buyNow) {
                 navigate("/cart");
             } else {
                 showToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
             }
         } catch (error) {
-            showToast(error instanceof Error   ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.", "error");
+            showToast(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.", "error");
         } finally {
             addingRef.current = false;
             setAdding(false);
         }
     }
+
 
     function handleAddToCart() {
         void handleCartAction(false);
@@ -77,10 +77,11 @@ export default function ProductPurchase({
     function handleBuyNow() {
         void handleCartAction(true);
     }
-    console.log("Variants:", product.variants);
+    // console.log("Variants:", product.variants);
 
     return (
         <div className="product-detail-info">
+            <CartToast toast={toast} />
             <div className="purchase-category">
                 <span>{product.category}</span>
                 <span> Mã: GS-{String(product.id).padStart(3, "0")}
@@ -157,8 +158,6 @@ export default function ProductPurchase({
                     Mua ngay
                 </button>
             </div>
-            {message && ( <p className="purchase-message" role="status"> {message} </p>)}
-
             <div className="purchase-support">
                 <div>
                     <strong>Đóng gói cẩn thận</strong>

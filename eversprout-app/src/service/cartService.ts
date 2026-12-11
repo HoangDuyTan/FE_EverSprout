@@ -51,9 +51,14 @@ export async function getCartItems(): Promise<ApiCartItem[]> {
         }
 
         const variant = product.variants?.find((v) => v.id === item.variantId);
-        if (product.variants?.length && !variant) {
-            throw new Error("Phiên bản sản phẩm không còn tồn tại.");
+        if (product.variants?.length) {
+            if (!variant) {
+                throw new Error("Phiên bản sản phẩm không còn tồn tại.");
+            }
+        } else if (item.variantId !== "standard") {
+            throw new Error("Phiên bản sản phẩm không hợp lệ.");
         }
+
         return {
             ...item,
             product,
@@ -71,13 +76,18 @@ export async function addCartItem(product: Product, quantity: number = 1, varian
 
     const currentProduct = await getProductById(product.id);
     const variantId = variant?.id ?? currentProduct.variants?.[0]?.id?? "standard";
-    if (currentProduct.variants?.length && !currentProduct.variants.some((v) => v.id === variantId)) {
+
+    //check variant(phiên bản: kích thước cao x thấp) hợp lệ theo từng loại sp(có/ko)
+    const hasVariants = (currentProduct.variants?.length ?? 0) > 0;
+    if (hasVariants) {
+        const validVariant = currentProduct.variants?.some((v) => v.id === variantId);
+        if (!validVariant) {
+            throw new Error("Phiên bản sản phẩm không hợp lệ.");
+        }
+    } else if (variantId !== "standard") {
         throw new Error("Phiên bản sản phẩm không hợp lệ.");
     }
 
-    if (variant && !currentProduct.variants?.some((v) => v.id === variantId)) {
-        throw new Error("Phiên bản sản phẩm không tồn tại.");
-    }
 
     const records = await getCartRecords();
     const inCart = records.filter((item) => item.productId === product.id)

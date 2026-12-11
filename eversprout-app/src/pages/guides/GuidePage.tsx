@@ -1,4 +1,4 @@
-import {useMemo, useState} from "react";
+import {useMemo, useState, useEffect} from "react";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -9,7 +9,8 @@ import GuideToolbar from "./components/GuideToolbar";
 import GuideFilter from "./components/GuideFilter";
 import GuideCard from "./components/GuideCard";
 
-import {guides} from "../../data/guides";
+import {getGuides} from "../../service/guideService";
+import type {Guide} from "../../data/guides";
 
 import "../../styles/pages/guides/guide-page.css";
 
@@ -20,6 +21,17 @@ export default function GuidePage() {
     const [category, setCategory] = useState("all");
     const [sort, setSort] = useState("newest");
     const [page, setPage] = useState(1);
+
+    const [guides, setGuides] = useState<Guide[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        getGuides()
+            .then(setGuides)
+            .catch(() => setError("Không thể tải danh sách cẩm nang."))
+            .finally(() => setLoading(false));
+    }, []);
 
     const filteredGuides = useMemo(() => {
         let res = [...guides];
@@ -51,7 +63,7 @@ export default function GuidePage() {
         }
 
         return res;
-    }, [search, category, sort]);
+    }, [search, category, sort, guides]);
 
     const totalPages = Math.ceil(filteredGuides.length / PER_PAGE);
     const start = (page - 1) * PER_PAGE;
@@ -96,22 +108,17 @@ export default function GuidePage() {
                         <span className="guide-count">{filteredGuides.length} bài viết</span>
                     </div>
 
-                    <GuideToolbar
-                        search={search}
-                        sort={sort}
-                        onSearch={handleSearch}
-                        onSort={handleSort}
-                    />
+                    <GuideToolbar search={search} sort={sort} onSearch={handleSearch} onSort={handleSort}/>
 
                     <div className="guide-layout">
-                        <GuideFilter
-                            category={category}
-                            onCategory={handleCategory}
-                            onReset={handleReset}
-                        />
+                        <GuideFilter category={category} onCategory={handleCategory} onReset={handleReset}/>
 
                         <div className="guide-main">
-                            {currentGuides.length > 0 ? (
+                            {loading ? (
+                                <div className="guide-empty">Đang tải bài viết...</div>
+                            ) : error ? (
+                                <div className="guide-empty">{error}</div>
+                            ) : currentGuides.length > 0 ? (
                                 <div className="guide-grid">
                                     {currentGuides.map((guide) => (
                                         <GuideCard key={guide.id} guide={guide}/>
@@ -121,7 +128,9 @@ export default function GuidePage() {
                                 <div className="guide-empty">Không tìm thấy bài viết phù hợp.</div>
                             )}
 
-                            <Pagination page={page} totalPages={totalPages} onChange={setPage}/>
+                            {!loading && !error && (
+                                <Pagination page={page} totalPages={totalPages} onChange={setPage}/>
+                            )}
                         </div>
                     </div>
                 </div>

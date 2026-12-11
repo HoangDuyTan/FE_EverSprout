@@ -1,0 +1,71 @@
+.es-policy-page {
+    background: #f7faf6;
+    min-height: 70vh;
+    padding: 35px 0 70px;
+    font-family: Arial, sans-serif;
+}
+.es-policy-container {
+    width: 1080px;
+    margin: 0 auto;
+}
+.es-policy-breadcrumb {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 28px;
+}
+.es-policy-breadcrumb a {
+    color: #34794b;
+    text-decoration: none;
+}
+
+.es-policy-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+.es-policy-heading span {
+    color: #47865b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.es-policy-heading h1 {
+    font-size: 34px;
+    color: #245c38;
+    margin: 15px 0;
+}
+.es-policy-heading p {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.8;
+}
+.es-policy-content {
+    background: white;
+    padding: 40px 50px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+.es-policy-support {
+    text-align: center;
+    background: #eff7ed;
+    padding: 30px;
+    border-radius: 10px;
+}
+.es-policy-support h3 {
+    color: #285d3a;
+    margin-bottom: 10px;
+}
+.es-policy-support p {
+    color: #666;
+    margin-bottom: 20px;
+}
+.es-policy-support a {
+    display: inline-block;
+    background: #34794b;
+    color: white;
+    padding: 11px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.es-policy-support a:hover {
+    background: #256039;
+}

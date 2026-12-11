@@ -12,6 +12,8 @@ import {COUPON_CODE, getQuantityInCart, validateCart, calculateCart} from "../..
 import CartItem from "./components/CartItem";
 import CartSummary from "./components/CartSummary";
 import CartRecommendations from "./components/CartRecommendations";
+import CartToast from "../../components/common/CartToast";
+import { useCartToast } from "../../hooks/useCartToast";
 import "../../styles/pages/cart/cart.css";
 
 function CartPage() {
@@ -22,6 +24,7 @@ function CartPage() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const busyRef = useRef(false);
+    const { toast, showToast } = useCartToast();
 
     // state qlý voucher
     const [coupon, setCoupon] = useState("");
@@ -68,13 +71,13 @@ function CartPage() {
         busyRef.current = true;
         setBusy(true);
         setError("");
-        setMessage("");
         try {
             await action();
             setCart(await getCartItems());
-            setMessage(successMessage);
+            showToast(successMessage, "success");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Thao tác giỏ hàng thất bại.");
+            showToast(
+                err instanceof Error ? err.message : "Thao tác giỏ hàng thất bại.", "error");
             try {
                 setCart(await getCartItems());
             } catch {
@@ -111,17 +114,17 @@ function CartPage() {
     function applyCoupon() {
         if (cart.length === 0) {
             setCouponApplied(false);
-            setMessage("Giỏ hàng đang trống.");
+            showToast("Giỏ hàng đang trống.", "warning");
             return;
         }
         const code = coupon.trim().toUpperCase();
         if (code !== COUPON_CODE) {
             setCouponApplied(false);
-            setMessage("Mã giảm giá không hợp lệ.");
+            showToast("Mã giảm giá không hợp lệ.", "error");
             return;
         }
         setCouponApplied(true);
-        setMessage("Áp dụng mã giảm giá thành công!");
+        showToast("Áp dụng mã giảm giá thành công!", "success");
     }
 
 
@@ -151,6 +154,7 @@ function CartPage() {
 
     return (
         <>
+            <CartToast toast={toast} />
             <Header/>
             <Navbar/>
             <main className="cart-page">

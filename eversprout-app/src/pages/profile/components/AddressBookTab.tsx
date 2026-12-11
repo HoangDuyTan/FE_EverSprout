@@ -215,10 +215,6 @@ export default function AddressBookTab() {
                     <h2 className="text-[19px] font-bold text-[#1f2937]">
                         Sổ địa chỉ nhận hàng
                     </h2>
-
-                    <p className="text-[13px] text-[#6b7280] mt-1">
-                        Lưu địa chỉ riêng cho tài khoản để nhận cây giống nhanh hơn.
-                    </p>
                 </div>
 
                 <button

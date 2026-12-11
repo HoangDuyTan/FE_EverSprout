@@ -507,6 +507,86 @@
       ],
       "total": 110000,
       "id": 8
+    },
+    {
+      "userId": 2,
+      "code": "DH2267",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 10,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 55000,
+      "id": 9
+    },
+    {
+      "userId": 2,
+      "code": "DH5683",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "vnpay",
+      "paymentStatus": "paid",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 12,
+          "variantId": "standard",
+          "quantity": 4
+        },
+        {
+          "productId": 11,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 139000,
+      "id": 10
+    },
+    {
+      "userId": 2,
+      "code": "DH9898",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 11,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 79000,
+      "id": 11
     }
   ],
   "cartItems": [
@@ -523,13 +603,215 @@
       "variantId": "standard",
       "quantity": 1,
       "id": 3
+    }
+  ],
+  "guides": [
+    {
+      "id": 1,
+      "title": "Cách trồng xoài cát Hòa Lộc tại nhà",
+      "desc": "Hướng dẫn chọn đất, vị trí trồng và cách chăm sóc cây xoài trong giai đoạn đầu.",
+      "category": "Cây ăn trái",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331209/eversprout-products-1.webp",
+      "readTime": 6,
+      "views": 320,
+      "date": "2026-11-10",
+      "intro": "Xoài cát Hòa Lộc là giống cây ăn trái được trồng phổ biến nhờ chất lượng quả tốt và khả năng thích nghi khá cao. Nếu chăm sóc đúng cách, cây có thể sinh trưởng khỏe ngay cả khi trồng tại nhà.",
+      "sections": [
+        {
+          "title": "1. Chuẩn bị đất và vị trí trồng",
+          "content": [
+            "Nên chọn vị trí có nhiều ánh sáng, thoáng và không bị ngập nước.",
+            "Đất trồng cần tơi xốp, thoát nước tốt. Có thể trộn đất với phân hữu cơ và một ít xơ dừa."
+          ]
+        },
+        {
+          "title": "2. Cách trồng cây",
+          "content": [
+            "Đào hố lớn hơn bầu cây một chút, đặt cây thẳng đứng và giữ nguyên phần đất quanh rễ.",
+            "Lấp đất vừa ngang mặt bầu, không nén đất quá chặt để tránh làm tổn thương bộ rễ."
+          ]
+        },
+        {
+          "title": "3. Chăm sóc sau khi trồng",
+          "content": [
+            "Tưới nước đều trong những ngày đầu nhưng không để đất quá ẩm.",
+            "Sau khi cây ổn định có thể bổ sung phân hữu cơ định kỳ để cây phát triển tốt hơn."
+          ]
+        }
+      ],
+      "tips": [
+        "Không tưới quá nhiều nước vào buổi tối.",
+        "Nên cắm cọc cố định cây khi mới trồng.",
+        "Kiểm tra lá thường xuyên để phát hiện sâu bệnh sớm."
+      ]
     },
     {
-      "userId": 2,
-      "productId": 10,
-      "variantId": "standard",
-      "quantity": 1,
-      "id": 4
+      "id": 2,
+      "title": "Cách chăm sóc ổi Ruby cho cây nhanh ra trái",
+      "desc": "Một số lưu ý về tưới nước, ánh sáng và dinh dưỡng giúp cây ổi phát triển ổn định.",
+      "category": "Cây ăn trái",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331693/eversprout-products-oi-ruby.webp",
+      "readTime": 5,
+      "views": 285,
+      "date": "2026-11-08",
+      "intro": "Ổi Ruby ruột đỏ là giống cây dễ trồng và phù hợp với nhiều điều kiện khác nhau. Việc cung cấp đủ ánh sáng và dinh dưỡng sẽ giúp cây phát triển nhanh và cho quả tốt.",
+      "sections": [
+        {
+          "title": "1. Ánh sáng",
+          "content": [
+            "Đặt cây ở nơi có khoảng 6 đến 8 giờ nắng mỗi ngày.",
+            "Thiếu ánh sáng có thể khiến cây phát triển chậm và khó ra hoa."
+          ]
+        },
+        {
+          "title": "2. Tưới nước",
+          "content": [
+            "Giữ đất có độ ẩm vừa phải và hạn chế để nước đọng lâu quanh gốc.",
+            "Có thể giảm lượng nước tưới vào những ngày mưa hoặc thời tiết mát."
+          ]
+        },
+        {
+          "title": "3. Bón phân",
+          "content": [
+            "Bổ sung phân hữu cơ định kỳ khoảng 3 đến 4 tuần một lần.",
+            "Khi cây bắt đầu ra hoa có thể tăng thêm lượng kali phù hợp."
+          ]
+        }
+      ],
+      "tips": [
+        "Cắt bỏ cành yếu hoặc mọc quá dày.",
+        "Không bón phân quá sát gốc.",
+        "Theo dõi sâu bệnh ở các lá non."
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Kỹ thuật trồng chanh không hạt trong chậu",
+      "desc": "Các bước chuẩn bị chậu, giá thể và chăm sóc chanh phù hợp với sân thượng.",
+      "category": "Cây ăn trái",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331212/eversprout-products-2.webp",
+      "readTime": 7,
+      "views": 210,
+      "date": "2026-11-05",
+      "intro": "Chanh không hạt có thể trồng tốt trong chậu nếu được cung cấp đủ ánh sáng, nước và dinh dưỡng.",
+      "sections": [
+        {
+          "title": "1. Chọn chậu",
+          "content": [
+            "Nên sử dụng chậu có đường kính từ 40 cm trở lên.",
+            "Đáy chậu cần có lỗ thoát nước để hạn chế úng rễ."
+          ]
+        },
+        {
+          "title": "2. Giá thể",
+          "content": [
+            "Có thể dùng hỗn hợp đất sạch, phân hữu cơ và xơ dừa.",
+            "Giá thể nên có khả năng giữ ẩm nhưng vẫn thoát nước tốt."
+          ]
+        },
+        {
+          "title": "3. Chăm sóc",
+          "content": [
+            "Đặt chậu ở nơi có nhiều ánh sáng.",
+            "Tưới khi bề mặt đất bắt đầu khô và bón phân định kỳ."
+          ]
+        }
+      ],
+      "tips": [
+        "Không để chậu bị ngập sau khi tưới.",
+        "Tỉa cành già để tán cây thông thoáng.",
+        "Có thể thay lớp đất mặt sau vài tháng."
+      ]
+    },
+    {
+      "id": 4,
+      "title": "5 bước chăm sóc cây mới mua về",
+      "desc": "Những việc nên làm ngay sau khi nhận cây để hạn chế sốc nhiệt và héo lá.",
+      "category": "Chăm sóc cơ bản",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331696/eversprout-products-rau-giong.webp",
+      "readTime": 4,
+      "views": 450,
+      "date": "2026-11-12"
+    },
+    {
+      "id": 5,
+      "title": "Cách trộn đất trồng rau tại nhà đơn giản",
+      "desc": "Công thức giá thể dễ làm cho rau gia vị và các loại rau trồng trong chậu.",
+      "category": "Rau & thảo mộc",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331696/eversprout-products-rau-giong.webp",
+      "readTime": 5,
+      "views": 195,
+      "date": "2026-10-29"
+    },
+    {
+      "id": 6,
+      "title": "Trồng húng quế sao cho cây nhiều lá",
+      "desc": "Cách tưới, bấm ngọn và đặt cây đúng vị trí để húng quế phát triển tốt.",
+      "category": "Rau & thảo mộc",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331686/eversprout-products-hung-que.webp",
+      "readTime": 4,
+      "views": 175,
+      "date": "2026-10-25"
+    },
+    {
+      "id": 7,
+      "title": "Cách chăm hoa hồng leo cho người mới",
+      "desc": "Hướng dẫn cơ bản về ánh sáng, tưới nước và cắt tỉa hoa hồng leo.",
+      "category": "Hoa kiểng",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331684/eversprout-products-hoa-hong-leo.webp",
+      "readTime": 6,
+      "views": 260,
+      "date": "2026-10-20"
+    },
+    {
+      "id": 8,
+      "title": "Khi nào nên thay chậu cho cây?",
+      "desc": "Nhận biết các dấu hiệu cây cần thay chậu và cách chuyển cây an toàn.",
+      "category": "Chăm sóc cơ bản",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331690/eversprout-products-huong-thao.webp",
+      "readTime": 3,
+      "views": 180,
+      "date": "2026-10-15"
+    },
+    {
+      "id": 9,
+      "title": "Cách tưới nước đúng cho cây trồng chậu",
+      "desc": "Không phải cây nào cũng cần tưới mỗi ngày. Đây là cách kiểm tra độ ẩm đất đơn giản.",
+      "category": "Chăm sóc cơ bản",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331690/eversprout-products-huong-thao.webp",
+      "readTime": 4,
+      "views": 390,
+      "date": "2026-10-12"
+    },
+    {
+      "id": 10,
+      "title": "Bưởi da xanh cần bao nhiêu ánh sáng?",
+      "desc": "Điều kiện ánh sáng phù hợp giúp bưởi phát triển khỏe và hạn chế sâu bệnh.",
+      "category": "Cây ăn trái",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331678/eversprout-products-buoi-da-xanh.webp",
+      "readTime": 5,
+      "views": 165,
+      "date": "2026-10-08"
+    },
+    {
+      "id": 11,
+      "title": "Trồng cà chua bi trên ban công",
+      "desc": "Cách chọn chậu, làm giàn và chăm sóc cà chua bi trong không gian nhỏ.",
+      "category": "Rau & thảo mộc",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331681/eversprout-products-ca-chua-bi.webp",
+      "readTime": 7,
+      "views": 350,
+      "date": "2026-10-03"
+    },
+    {
+      "id": 12,
+      "title": "Cách nhận biết cây đang thiếu dinh dưỡng",
+      "desc": "Quan sát màu lá và tốc độ sinh trưởng để phát hiện sớm tình trạng thiếu chất.",
+      "category": "Chăm sóc cơ bản",
+      "image": "https://res.cloudinary.com/vujtj8mx/image/upload/v1795331696/eversprout-products-rau-giong.webp",
+      "readTime": 6,
+      "views": 240,
+      "date": "2026-09-28"
     }
   ]
-}
+    }

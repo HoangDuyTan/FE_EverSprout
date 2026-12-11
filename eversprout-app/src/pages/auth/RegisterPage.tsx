@@ -127,15 +127,7 @@ export default function RegisterPage() {
                             </div>
 
                             <div className="auth-header">
-                                <span className="auth-header-eyebrow">
-                                    <Leaf size={14} style={{display: "inline", verticalAlign: "-2px", marginRight: 4}}/>
-                                    Cộng đồng yêu cây xanh EverSprout
-                                </span>
                                 <h1>Tạo tài khoản mới</h1>
-                                <p>
-                                    Nhận ngay mã giảm 10% cho đơn cây giống đầu tiên và cẩm nang kỹ thuật ươm trồng
-                                    chuẩn F1.
-                                </p>
                             </div>
 
                             {error && (
@@ -296,7 +288,6 @@ export default function RegisterPage() {
 
                                 <button type="submit" className="auth-submit-btn" disabled={loading}>
                                     <span>{loading ? "Đang đăng ký..." : "Đăng ký & Nhận ưu đãi 10%"}</span>
-                                    <ArrowRight size={18}/>
                                 </button>
                             </form>
 

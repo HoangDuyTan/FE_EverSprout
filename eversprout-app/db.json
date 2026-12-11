@@ -275,11 +275,11 @@
   "users": [
     {
       "fullName": "Hoàng Duy Tân",
-      "email": "hoang@gmail",
+      "email": "hoangtan@gmail.com",
       "phone": "0987654321",
       "password": "123456",
       "birthday": "2005-04-13",
-      "gender": "female",
+      "gender": "male",
       "id": 1
     },
     {

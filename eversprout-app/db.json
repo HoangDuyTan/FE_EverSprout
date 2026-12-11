@@ -507,6 +507,86 @@
       ],
       "total": 110000,
       "id": 8
+    },
+    {
+      "userId": 2,
+      "code": "DH2267",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 10,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 55000,
+      "id": 9
+    },
+    {
+      "userId": 2,
+      "code": "DH5683",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "vnpay",
+      "paymentStatus": "paid",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 12,
+          "variantId": "standard",
+          "quantity": 4
+        },
+        {
+          "productId": 11,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 139000,
+      "id": 10
+    },
+    {
+      "userId": 2,
+      "code": "DH9898",
+      "date": "10/12/2026",
+      "status": "shipping",
+      "paymentMethod": "cod",
+      "paymentStatus": "pending",
+      "shippingMethod": "standard",
+      "recipient": {
+        "fullName": "Nguyễn Thiết Hinh",
+        "phone": "0866501452",
+        "email": "hinh@gmail.com",
+        "address": "nhà số 7/21, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+        "note": ""
+      },
+      "items": [
+        {
+          "productId": 11,
+          "variantId": "standard",
+          "quantity": 1
+        }
+      ],
+      "total": 79000,
+      "id": 11
     }
   ],
   "cartItems": [
@@ -523,13 +603,6 @@
       "variantId": "standard",
       "quantity": 1,
       "id": 3
-    },
-    {
-      "userId": 2,
-      "productId": 10,
-      "variantId": "standard",
-      "quantity": 1,
-      "id": 4
     }
   ],
   "guides": [

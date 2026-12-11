@@ -212,24 +212,9 @@ export default function ForgotPasswordPage() {
                             </Link>
 
                             <div className="auth-header">
-                                <span className="auth-header-eyebrow">
-                                    <KeyRound
-                                        size={14}
-                                        style={{
-                                            display: "inline",
-                                            verticalAlign: "-2px",
-                                            marginRight: 4
-                                        }}
-                                    />
-                                    Khôi phục mật khẩu
-                                </span>
 
                                 <h1>Quên mật khẩu?</h1>
 
-                                <p>
-                                    Quy trình khôi phục mật khẩu mô phỏng bằng JSON Server.
-                                    Mã OTP demo không được gửi qua Email hoặc SMS.
-                                </p>
                             </div>
 
                             <div

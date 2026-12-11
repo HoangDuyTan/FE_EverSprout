@@ -97,14 +97,7 @@ export default function LoginPage() {
                             </div>
 
                             <div className="auth-header">
-                                <span className="auth-header-eyebrow">
-                                    <Sprout size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
-                                    Tài khoản nhà vườn EverSprout
-                                </span>
                                 <h1>Chào mừng trở lại!</h1>
-                                <p>
-                                    Đăng nhập để quản lý đơn hàng cây giống, tra cứu bảo hành cây sống và nhận tư vấn kỹ thuật.
-                                </p>
                             </div>
 
                             {error && (

@@ -1,49 +1,16 @@
 import {useEffect, useRef, useState} from "react";
-import axios from "axios";
 import {Bot, MessageCircle, Send, X} from "lucide-react";
 import {Link} from "react-router-dom";
-import {getProducts} from "../../service/productService";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {setChatOpen, addUserMessage, sendChatMessage} from "../../store/chatSlice";
 import "../../styles/common/chatbot-widget.css";
 
-type Source = {
-    ref: number;
-    title: string;
-    page: number;
-    url: string;
-};
-
-type ChatMessage = {
-    id: number;
-    role: "user" | "assistant";
-    content: string;
-    sources?: Source[];
-    intent?: string;
-    isWelcome?: boolean;
-    isError?: boolean;
-};
-
-type ChatResponse = {
-    answer: string;
-    sources: Source[];
-    intent: string;
-};
-
-const AI_URL = (import.meta.env.VITE_CHAT_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const suggestions = ["Shop có bán cây bưởi không?", "Cách chăm sóc cây cam quýt?", "Cây nào dễ trồng?"];
 
 export default function ChatbotWidget() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [input, setInput] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [messages, setMessages] = useState<ChatMessage[]>([
-        {
-            id: 0,
-            role: "assistant",
-            content: "Xin chào! Mình là EverSprout AI. Bạn muốn tìm cây giống, hỏi giá hay tư vấn chăm sóc cây?",
-            isWelcome: true,
-        },
-    ]);
-    const nextId = useRef(1);
+    const dispatch = useAppDispatch();
+    const {isOpen, loading, messages} = useAppSelector(state => state.chat);
+    const [input, setInput] = useState(""); // Dữ liệu đang gõ: giữ ở component.
     const messageList = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -61,46 +28,10 @@ export default function ChatbotWidget() {
             .slice(-8)
             .map(({role, content}) => ({role, content: content.slice(0, 1500)}));
 
-        setMessages((prev) => [...prev, {id: nextId.current++, role: "user", content: question}]);
+        dispatch(addUserMessage(question));
         setInput("");
-        setLoading(true);
 
-        try {
-            const products = await getProducts().then((items) => items.slice(0, 40).map((item) => ({
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                stock: item.stock,
-                category: item.category,
-                ecology: item.ecology || "",
-                propagation: item.propagation || "",
-            }))).catch(() => []);
-
-            const response = await axios.post<ChatResponse>(`${AI_URL}/api/chat`, {
-                question,
-                history,
-                products,
-            }, {timeout: 90000});
-
-            setMessages((prev) => [...prev, {
-                id: nextId.current++,
-                role: "assistant",
-                content: response.data.answer,
-                sources: response.data.sources || [],
-                intent: response.data.intent,
-            }]);
-        } catch (error) {
-            let content = "Chưa kết nối được trợ lý AI. Bạn thử lại nhé.";
-            if (axios.isAxiosError(error)) {
-                if (error.response?.status === 429) content = "AI đang quá tải lượt gọi. Bạn thử lại sau nhé.";
-                if (error.response?.status === 503) content = "Backend AI chưa được cấu hình API key.";
-            }
-            setMessages((prev) => [...prev, {
-                id: nextId.current++, role: "assistant", content, isError: true,
-            }]);
-        } finally {
-            setLoading(false);
-        }
+        await dispatch(sendChatMessage({question, history}));
     }
 
     return (
@@ -115,7 +46,7 @@ export default function ChatbotWidget() {
                                 <span>Tư vấn cây giống và sản phẩm</span>
                             </div>
                         </div>
-                        <button type="button" className="chatbot-close" onClick={() => setIsOpen(false)}
+                        <button type="button" className="chatbot-close" onClick={() => dispatch(setChatOpen(false))}
                                 aria-label="Đóng chatbot">
                             <X size={20}/>
                         </button>
@@ -132,7 +63,7 @@ export default function ChatbotWidget() {
                                         className={`message-content ${message.isError ? "chatbot-error" : ""}`}>{message.content}</div>
                                     {message.intent === "product" && (
                                         <Link to="/products" className="chatbot-products-link"
-                                              onClick={() => setIsOpen(false)}>
+                                              onClick={() => dispatch(setChatOpen(false))}>
                                             Xem tất cả sản phẩm
                                         </Link>
                                     )}
@@ -190,7 +121,7 @@ export default function ChatbotWidget() {
                     </form>
                 </section>
             ) : (
-                <button type="button" className="chatbot-toggle" onClick={() => setIsOpen(true)}
+                <button type="button" className="chatbot-toggle" onClick={() => dispatch(setChatOpen(true))}
                         aria-label="Mở chatbot">
                     <MessageCircle size={24}/>
                 </button>

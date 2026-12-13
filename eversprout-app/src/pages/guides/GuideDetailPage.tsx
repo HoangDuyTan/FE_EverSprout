@@ -5,46 +5,20 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 
-import {useEffect, useState} from "react";
-import {getGuideById} from "../../service/guideService";
-import type {Guide} from "../../data/guides";
+import {useEffect} from "react";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {fetchGuideDetail} from "../../store/guideSlice";
 
 import "../../styles/pages/guides/guide-detail-page.css";
 
 export default function GuideDetailPage() {
     const {id} = useParams();
     const guideId = Number(id);
-    const [guide, setGuide] = useState<Guide | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const dispatch = useAppDispatch();
+    const {detail: guide, detailLoading: loading, detailError: error} = useAppSelector(state => state.guides);
     useEffect(() => {
-        if (!Number.isSafeInteger(guideId) || guideId <= 0) {
-            setError("Mã bài viết không hợp lệ.");
-            setLoading(false);
-            return;
-        }
-
-        let active = true;
-        setLoading(true);
-        setError("");
-        setGuide(null);
-
-        getGuideById(guideId)
-            .then((data) => {
-                if (active) setGuide(data);
-            })
-            .catch(() => {
-                if (active) setError("Không tìm thấy bài viết.");
-            })
-            .finally(() => {
-                if (active) setLoading(false);
-            });
-
-        return () => {
-            active = false;
-        };
-    }, [guideId]);
+        void dispatch(fetchGuideDetail(guideId));
+    }, [dispatch, guideId]);
 
     const detail = guide?.intro && guide.sections
         ? {

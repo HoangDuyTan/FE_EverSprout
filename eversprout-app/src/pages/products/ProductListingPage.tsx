@@ -1,5 +1,5 @@
 import {useMemo, useState, useEffect} from "react";
-import {Link,useSearchParams} from "react-router-dom";
+import {Link, useSearchParams} from "react-router-dom";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -10,8 +10,8 @@ import ProductSidebar from "./components/ProductSidebar";
 import ProductGrid from "./components/ProductGrid";
 import Pagination from "../../components/common/Pagination";
 
-import type {Product} from "../../data/products";
-import {getProducts} from "../../service/productService";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {fetchProducts} from "../../store/productSlice";
 import {categoryGroups} from "../../data/categoryGroups";
 
 import "../../styles/pages/products/product-listing-page.css";
@@ -25,9 +25,8 @@ export default function ProductListingPage() {
     const groupParam = searchParams.get("group") || "";
     const activeGroup = categoryGroups.find((group) => group.id === groupParam);
 
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const dispatch = useAppDispatch();
+    const {items: products, loading, error} = useAppSelector(state => state.products);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceRange, setPriceRange] = useState("all");
@@ -37,17 +36,8 @@ export default function ProductListingPage() {
     const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
-        getProducts()
-            .then((data) => {
-                setProducts(data);
-            })
-            .catch(() => {
-                setError("Không thể tải danh sách sản phẩm.");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, []);
+        void dispatch(fetchProducts());
+    }, [dispatch]);
 
     useEffect(() => {
         setSearchTerm(searchParam);
@@ -230,17 +220,18 @@ export default function ProductListingPage() {
                                 {activeGroup ? "Danh mục sản phẩm" : "Danh sách cây giống"}
                             </span>
                             <h1>
-                                {activeGroup  ? activeGroup.title : "Cây giống khỏe thuần chủng F1"}
+                                {activeGroup ? activeGroup.title : "Cây giống khỏe thuần chủng F1"}
                             </h1>
                         </div>
 
-                        <span className="product-count">{loading ? "Đang tải..." : `${filteredProducts.length} sản phẩm`}</span>
+                        <span
+                            className="product-count">{loading ? "Đang tải..." : `${filteredProducts.length} sản phẩm`}</span>
                     </div>
 
                     {groupParam && activeGroup && (
                         <div className="product-group-active">
                             <span> Đang xem nhóm: <strong>{activeGroup.title}</strong> </span>
-                            <button type="button" onClick={handleRemoveGroup}> Bỏ nhóm </button>
+                            <button type="button" onClick={handleRemoveGroup}> Bỏ nhóm</button>
                         </div>
                     )}
 
@@ -278,12 +269,12 @@ export default function ProductListingPage() {
                             ) : filteredProducts.length === 0 ? (
                                 <div className="product-empty">
                                     <p>Không tìm thấy sản phẩm phù hợp.</p>
-                                    <button type="button" onClick={handleResetFilters}> Xóa bộ lọc </button>
+                                    <button type="button" onClick={handleResetFilters}> Xóa bộ lọc</button>
                                 </div>
                             ) : (
                                 <>
-                                    <ProductGrid products={currentProducts} />
-                                    <Pagination page={safePage} totalPages={totalPages} onChange={setCurrentPage} />
+                                    <ProductGrid products={currentProducts}/>
+                                    <Pagination page={safePage} totalPages={totalPages} onChange={setCurrentPage}/>
                                 </>
                             )}
 

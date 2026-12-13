@@ -1,27 +1,15 @@
-import { useEffect, useState } from "react";
-import type { Product } from "../../../data/products";
-import { getProducts } from "../../../service/productService";
-import { categoryGroups } from "../../../data/categoryGroups";
+import {useEffect} from "react";
+import {useAppDispatch, useAppSelector} from "../../../store/hooks";
+import {fetchProducts} from "../../../store/productSlice";
+import {categoryGroups} from "../../../data/categoryGroups";
 import CategoryGroupCard from "./CategoryGroupCard";
 
 export default function CategoryGrid() {
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const dispatch = useAppDispatch();
+    const {items: products, loading, error} = useAppSelector(state => state.products);
     useEffect(() => {
-        let active = true;
-        getProducts().then((data) => {
-                if (active) setProducts(data);
-            }).catch(() => {
-                if (active) setError("Không thể tải danh mục.");
-            }).finally(() => {
-                if (active) setLoading(false);
-            });
-        return () => {
-            active = false;
-        };
-    }, []);
+        void dispatch(fetchProducts());
+    }, [dispatch]);
 
     return (
         <section className="category-grid-section">
@@ -31,9 +19,9 @@ export default function CategoryGrid() {
             </div>
             {loading ? (
                 <p>Đang tải danh mục...</p>
-            ): error ? (
+            ) : error ? (
                 <p role="alert">{error}</p>
-            ): (
+            ) : (
                 <div className="category-groups-grid">
                     {categoryGroups.map((group) => (
                         <CategoryGroupCard key={group.id} group={group} products={products}/>

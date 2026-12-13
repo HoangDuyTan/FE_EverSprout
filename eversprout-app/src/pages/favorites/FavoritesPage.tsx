@@ -6,51 +6,29 @@ import ProductToolbar from "../products/components/ProductToolbar";
 import ProductSidebar from "../products/components/ProductSidebar";
 import ProductGrid from "../products/components/ProductGrid";
 import Pagination from "../../components/common/Pagination";
-import type {Product} from "../../data/products";
-import {clearFavorites, getFavorites} from "../../data/favorites";
-import {getProducts} from "../../service/productService";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {clearFavorites} from "../../store/favoritesSlice";
+import {fetchProducts} from "../../store/productSlice";
 import "../../styles/pages/products/product-listing-page.css";
 import "../../styles/pages/favorites/favorites-page.css";
 
 const PRODUCTS_PER_PAGE = 6;
 
 export default function FavoritesPage() {
-    const [products, setProducts] = useState<Product[]>([]);
-    const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+    const dispatch = useAppDispatch();
+    const {items: products, loading, error} = useAppSelector(state => state.products);
+    const favoriteIds = useAppSelector(state => state.favorites.ids);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceRange, setPriceRange] = useState("all");
     const [sortOption, setSortOption] = useState("best-selling");
     const [currentPage, setCurrentPage] = useState(1);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
     useEffect(() => {
-        function updateFavorites() {
-            setFavoriteIds(getFavorites());
-            setCurrentPage(1);
-        }
-
-        updateFavorites();
-        window.addEventListener("favorites-updated", updateFavorites);
-        window.addEventListener("storage", updateFavorites);
-
-        getProducts()
-            .then((data) => {
-                setProducts(data);
-            })
-            .catch(() => {
-                setError("Không thể tải danh sách yêu thích.");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-
-        return () => {
-            window.removeEventListener("favorites-updated", updateFavorites);
-            window.removeEventListener("storage", updateFavorites);
-        };
-    }, []);
+        void dispatch(fetchProducts());
+    }, [dispatch]);
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [favoriteIds]);
 
     const favoriteProducts = useMemo(() => {
         return products.filter((product) => favoriteIds.includes(product.id));
@@ -152,7 +130,7 @@ export default function FavoritesPage() {
     };
 
     const handleClearFavorites = () => {
-        clearFavorites();
+        dispatch(clearFavorites());
         handleResetFilters();
     };
 
@@ -212,7 +190,8 @@ export default function FavoritesPage() {
                                     ) : (
                                         <>
                                             <ProductGrid products={currentProducts}/>
-                                            <Pagination page={currentPage} totalPages={totalPages} onChange={setCurrentPage}/>
+                                            <Pagination page={currentPage} totalPages={totalPages}
+                                                        onChange={setCurrentPage}/>
                                         </>
                                     )}
                                 </div>

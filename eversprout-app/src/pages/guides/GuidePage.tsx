@@ -9,8 +9,8 @@ import GuideToolbar from "./components/GuideToolbar";
 import GuideFilter from "./components/GuideFilter";
 import GuideCard from "./components/GuideCard";
 
-import {getGuides} from "../../service/guideService";
-import type {Guide} from "../../data/guides";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {fetchGuides} from "../../store/guideSlice";
 
 import "../../styles/pages/guides/guide-page.css";
 
@@ -22,16 +22,11 @@ export default function GuidePage() {
     const [sort, setSort] = useState("newest");
     const [page, setPage] = useState(1);
 
-    const [guides, setGuides] = useState<Guide[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const dispatch = useAppDispatch();
+    const {items: guides, loading, error} = useAppSelector(state => state.guides);
     useEffect(() => {
-        getGuides()
-            .then(setGuides)
-            .catch(() => setError("Không thể tải danh sách cẩm nang."))
-            .finally(() => setLoading(false));
-    }, []);
+        void dispatch(fetchGuides());
+    }, [dispatch]);
 
     const filteredGuides = useMemo(() => {
         let res = [...guides];

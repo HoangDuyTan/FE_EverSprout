@@ -1,47 +1,28 @@
-import {useEffect, useState} from "react";
-import {Link, useParams} from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import type {Product} from "../../data/products";
-import {getProductById} from "../../service/productService";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchProductDetail } from "../../store/productSlice";
 import ProductGallery from "./components/ProductGallery";
 import "../../styles/pages/products/product-detail-page.css";
 import ProductPurchase from "./components/ProductPurchase";
 
 export default function ProductDetailPage() {
-    const {id} = useParams(); //laays id tu url
-    const [product, setProduct] = useState<Product | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const { id } = useParams();
+    const dispatch = useAppDispatch();
+    const { detail: product, detailLoading, detailError, detailId } = useAppSelector((state) => state.products);
+    const productId = Number(id);
+    const validId = Number.isSafeInteger(productId) && productId > 0;
+    const loading = validId && (detailLoading || detailId !== productId);
+    const error = validId ? detailError : "Không tìm thấy sản phẩm.";
 
     useEffect(() => {
-        const productId = Number(id);
-
-        if (!productId || productId <= 0) {
-            setError("Không tìm thấy sản phẩm.");
-            setLoading(false);
-            return;
+        if (validId) {
+            void dispatch(fetchProductDetail(productId));
         }
-
-        setLoading(true);
-        setError("");
-
-        getProductById(productId)
-            .then((data) => {
-                if (data) {
-                    setProduct(data);
-                } else {
-                    setError("Không tìm thấy sản phẩm.");
-                }
-            })
-            .catch(() => {
-                setError("Không thể tải thông tin sản phẩm.");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, [id]);
+    }, [dispatch, productId, validId]);
 
     return (
         <>
@@ -67,18 +48,19 @@ export default function ProductDetailPage() {
                                 <span> / {product.name}</span>
                             </div>
                             <section className="product-detail-main">
-                                <ProductGallery images={[{src: product.image, label: "Tổng thể"}]}
-                                                productName={product.name}
-                                                tag={product.tag}
-                                                origin={product.origin}
-                                                propagation={product.propagation}
-                                                ecology={product.ecology}
+                                <ProductGallery
+                                    images={[{ src: product.image, label: "Tổng thể" }]}
+                                    productName={product.name}
+                                    tag={product.tag}
+                                    origin={product.origin}
+                                    propagation={product.propagation}
+                                    ecology={product.ecology}
                                 />
 
                                 <ProductPurchase
                                     key={product.id}
-                                    product={product}/>
-
+                                    product={product}
+                                />
                             </section>
                         </>
                     )}

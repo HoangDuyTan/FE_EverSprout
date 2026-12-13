@@ -1,22 +1,24 @@
-import {Heart, ShoppingCart, Star} from "lucide-react";
-import {useRef, useState} from "react";
-import "../../styles/common/product-card.css"
-import {Link, useNavigate} from "react-router-dom";
-import { formatPrice} from "../../data/cart";
-import type {Product} from "../../data/products";
-import {isFavorite, toggleFavorite} from "../../data/favorites";
+import { Heart, ShoppingCart, Star } from "lucide-react";
+import { useRef, useState } from "react";
+import "../../styles/common/product-card.css";
+import { Link, useNavigate } from "react-router-dom";
+import { formatPrice } from "../../data/cart";
+import type { Product } from "../../data/products";
+import { toggleFavorite } from "../../store/favoritesSlice";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { addItemToCart } from "../../store/cartSlice";
 import { getProductById } from "../../service/productService";
-import { addCartItem, getCartUserId } from "../../service/cartService";
-import CartToast from "./CartToast";
+import { getCartUserId } from "../../service/cartService";
 import { useCartToast } from "../../hooks/useCartToast";
 
 export default function ProductCard(product: Product) {
-    const {id, image, name, scientificName, price, rating, sold, tag, stock} = product;
+    const { id, image, name, scientificName, price, rating, sold, tag, stock } = product;
     const navigate = useNavigate();
-    const [favorite, setFavorite] = useState(() => isFavorite(id));
+    const dispatch = useAppDispatch();
+    const favorite = useAppSelector((state) => state.favorites.ids.includes(id));
     const [adding, setAdding] = useState(false);
     const addingRef = useRef(false);
-    const { toast, showToast } = useCartToast();
+    const { showToast } = useCartToast();
 
     async function handleAddToCart(buyNow = false) {
         if (addingRef.current) return;
@@ -29,44 +31,48 @@ export default function ProductCard(product: Product) {
         addingRef.current = true;
         setAdding(true);
         try {
-            const product = await getProductById(id);
-            await addCartItem(product, 1);
+            const currentProduct = await getProductById(id);
+            await dispatch(addItemToCart({ product: currentProduct, quantity: 1 })).unwrap();
             if (buyNow) {
                 navigate("/cart");
             } else {
                 showToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
             }
         } catch (error) {
-            showToast(error instanceof Error ? error.message : "Không thể thêm sản phẩm.", "error");
+            const message =
+                typeof error === "object" && error !== null && "message" in error && typeof error.message === "string" && error.message
+                    ? error.message
+                    : "Không thể thêm sản phẩm.";
+            showToast(message, "error");
         } finally {
             addingRef.current = false;
             setAdding(false);
         }
     }
 
-    // button adtocart k reload
     function handleAdd() {
         void handleAddToCart(false);
     }
 
     function handleFavorite() {
-        const value = toggleFavorite(id);
-        setFavorite(value);
+        dispatch(toggleFavorite(id));
     }
 
-    // button mua ngay -> chuyển đến cart
     function handleBuy() {
         void handleAddToCart(true);
     }
 
     return (
         <article className="product-card">
-            <CartToast toast={toast} />
             <div className="product-card-image-wrapper">
                 <img src={image} alt={name} className="product-card-image" loading="lazy"/>
                 {tag && (<span className="product-card-tag">{tag}</span>)}
-                <button type="button" className={`product-card-favorite ${favorite ? "active" : ""}`}
-                        aria-label={favorite ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích"} onClick={handleFavorite}>
+                <button
+                    type="button"
+                    className={`product-card-favorite ${favorite ? "active" : ""}`}
+                    aria-label={favorite ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích"}
+                    onClick={handleFavorite}
+                >
                     <Heart size={17} fill={favorite ? "currentColor" : "none"}/>
                 </button>
             </div>
@@ -81,10 +87,12 @@ export default function ProductCard(product: Product) {
                 <div className="product-card-bottom">
                     <strong>{formatPrice(price)}</strong>
                     <div className="product-card-actions">
-                        <button type="button" onClick={handleAdd} disabled={stock === 0}>
+                        <button type="button" onClick={handleAdd} disabled={adding || stock === 0}>
                             <ShoppingCart size={14}/> Thêm giỏ
                         </button>
-                        <button type="button" onClick={handleBuy} disabled={stock === 0}> Mua ngay</button>
+                        <button type="button" onClick={handleBuy} disabled={adding || stock === 0}>
+                            Mua ngay
+                        </button>
                     </div>
                 </div>
             </div>

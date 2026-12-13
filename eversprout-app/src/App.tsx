@@ -8,6 +8,7 @@ import AboutPage from "./pages/about/AboutPage.tsx";
 import GuidePage from "./pages/guides/GuidePage.tsx";
 import GuideDetailPage from "./pages/guides/GuideDetailPage.tsx";
 import ContactPage from "./pages/contact/ContactPage.tsx";
+import NotificationHost from "./components/common/NotificationHost";
 import ChatbotWidget from "./components/common/ChatbotWidget.tsx";
 import CartPage from "./pages/cart/CartPage";
 import ProductDetailPage from "./pages/products/ProductDetailPage";
@@ -50,6 +51,7 @@ function App() {
             </Routes>
 
             <ChatbotWidget/>
+            <NotificationHost/>
         </BrowserRouter>
     );
 }

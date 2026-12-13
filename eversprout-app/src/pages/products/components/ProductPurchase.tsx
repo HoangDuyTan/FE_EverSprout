@@ -1,9 +1,10 @@
 import type { Product } from "../../../data/products";
 import { formatPrice } from "../../../data/cart";
-import { addCartItem, getCartUserId } from "../../../service/cartService";
-import {useState,useRef} from "react";
-import {useNavigate } from "react-router-dom";
-import CartToast from "../../../components/common/CartToast";
+import { getCartUserId } from "../../../service/cartService";
+import { useAppDispatch } from "../../../store/hooks";
+import { addItemToCart } from "../../../store/cartSlice";
+import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCartToast } from "../../../hooks/useCartToast";
 
 interface ProductPurchaseProps {
@@ -14,6 +15,7 @@ export default function ProductPurchase({
     product
 }: ProductPurchaseProps) {
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const [selectedVariantId, setSelectedVariantId] = useState(product.variants?.[0]?.id ?? "standard");
     const [quantity, setQuantity] = useState(1);
     const [adding, setAdding] = useState(false);
@@ -21,15 +23,16 @@ export default function ProductPurchase({
     const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId);
     const price = selectedVariant?.price ?? product.price;
     const totalPrice = price * quantity;
-    const showDiscount =selectedVariantId === "standard" && product.oldPrice > price;
-    const discountPercent = showDiscount ? Math.round(((product.oldPrice - price) / product.oldPrice) * 100): 0;
-    const { toast, showToast } = useCartToast();
-    // tăng/ giảm sluong
+    const showDiscount = selectedVariantId === "standard" && product.oldPrice > price;
+    const discountPercent = showDiscount ? Math.round(((product.oldPrice - price) / product.oldPrice) * 100) : 0;
+    const { showToast } = useCartToast();
+
     function increaseQuantity() {
         if (quantity < product.stock) {
             setQuantity(quantity + 1);
         }
     }
+
     function decreaseQuantity() {
         if (quantity > 1) {
             setQuantity(quantity - 1);
@@ -54,7 +57,7 @@ export default function ProductPurchase({
         setAdding(true);
 
         try {
-            await addCartItem(product, quantity, selectedVariant);
+            await dispatch(addItemToCart({ product, quantity, variant: selectedVariant })).unwrap();
 
             if (buyNow) {
                 navigate("/cart");
@@ -62,13 +65,16 @@ export default function ProductPurchase({
                 showToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
             }
         } catch (error) {
-            showToast(error instanceof Error ? error.message : "Không thể thêm sản phẩm vào giỏ hàng.", "error");
+            const message =
+                typeof error === "object" && error !== null && "message" in error && typeof error.message === "string" && error.message
+                    ? error.message
+                    : "Không thể thêm sản phẩm vào giỏ hàng.";
+            showToast(message, "error");
         } finally {
             addingRef.current = false;
             setAdding(false);
         }
     }
-
 
     function handleAddToCart() {
         void handleCartAction(false);
@@ -77,15 +83,12 @@ export default function ProductPurchase({
     function handleBuyNow() {
         void handleCartAction(true);
     }
-    // console.log("Variants:", product.variants);
 
     return (
         <div className="product-detail-info">
-            <CartToast toast={toast} />
             <div className="purchase-category">
                 <span>{product.category}</span>
-                <span> Mã: GS-{String(product.id).padStart(3, "0")}
-                </span>
+                <span> Mã: GS-{String(product.id).padStart(3, "0")}</span>
             </div>
             <h1 className="purchase-title">{product.name} </h1>
             <p className="purchase-scientific">{product.scientificName} - {product.tag} </p>
@@ -94,7 +97,9 @@ export default function ProductPurchase({
                 <strong>{product.rating}</strong>
                 <span>({product.reviews} đánh giá)</span>
                 <span>· {product.sold} đã bán</span>
-                <span className="purchase-stock">· {product.stock > 0? `Còn ${product.stock} sản phẩm` : "Hết hàng"}</span>
+                <span className="purchase-stock">
+                    · {product.stock > 0 ? `Còn ${product.stock} sản phẩm` : "Hết hàng"}
+                </span>
             </div>
             <div className="purchase-price-box">
                 <div className="purchase-price-row">
@@ -108,16 +113,18 @@ export default function ProductPurchase({
                 </div>
                 <p>Giá bán sản phẩm tại EverSprout.</p>
             </div>
-            {/*kvuc chọn kích thước*/}
+
             {product.variants && product.variants.length > 0 && (
                 <div className="purchase-variants">
                     <h3>Kích thước chiều cao cây:</h3>
                     <div className="purchase-variant-list">
                         {product.variants.map((variant) => (
-                            <button key={variant.id} type="button"
-                                    className={`purchase-variant ${selectedVariantId === variant.id ? "active" : ""}`}
-                                    onClick={() => setSelectedVariantId(variant.id)}>
-
+                            <button
+                                key={variant.id}
+                                type="button"
+                                className={`purchase-variant ${selectedVariantId === variant.id ? "active" : ""}`}
+                                onClick={() => setSelectedVariantId(variant.id)}
+                            >
                                 <strong>{variant.name}</strong>
                                 <small>{variant.description}</small>
                                 <span>{formatPrice(variant.price)}</span>
@@ -126,14 +133,14 @@ export default function ProductPurchase({
                     </div>
                 </div>
             )}
-            {/*sluong*/}
+
             <div className="purchase-quantity-section">
                 <h3>Số lượng đặt mua:</h3>
                 <div className="purchase-quantity-row">
                     <div className="purchase-quantity">
-                        <button type="button" onClick={decreaseQuantity} disabled={quantity <= 1}>  -</button>
+                        <button type="button" onClick={decreaseQuantity} disabled={quantity <= 1}> -</button>
                         <span>{quantity}</span>
-                        <button type="button" onClick={increaseQuantity} disabled={quantity >= product.stock}>  +</button>
+                        <button type="button" onClick={increaseQuantity} disabled={quantity >= product.stock}> +</button>
                     </div>
                     <p> Tổng tạm tính: <strong> {formatPrice(totalPrice)}</strong></p>
                 </div>

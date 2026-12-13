@@ -1,6 +1,6 @@
-import {createAsyncThunk, createSlice, type PayloadAction} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import axios from "axios";
-import {getProducts} from "../service/productService";
+import { getProducts } from "../service/productService";
 
 const AI_URL = (import.meta.env.VITE_CHAT_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
@@ -51,57 +51,82 @@ const initialState: ChatState = {
     requestId: null
 };
 
-export const sendChatMessage = createAsyncThunk<ChatResponse, {
+interface ChatRequest {
     question: string;
-    history: {
-        role: "user" | "assistant";
-        content: string
-    }[]
-}, { rejectValue: string }>(
-    "chat/send", async ({question, history}, {rejectWithValue}) => {
-        try {
-            const products = await getProducts().then(items => items.slice(0, 40).map(item => ({
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                stock: item.stock,
-                category: item.category,
-                ecology: item.ecology || "",
-                propagation: item.propagation || ""
-            }))).catch(() => []);
+    history: Pick<ChatMessage, "role" | "content">[];
+}
 
-            const response = await axios.post<ChatResponse>(`${AI_URL}/api/chat`, {
-                question,
-                history,
-                products
-            }, {timeout: 90000});
+async function loadProductContext() {
+    try {
+        const items = await getProducts();
+        return items.slice(0, 40).map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            stock: item.stock,
+            category: item.category,
+            ecology: item.ecology || "",
+            propagation: item.propagation || ""
+        }));
+    } catch {
+        return [];
+    }
+}
+
+function getChatErrorMessage(error: unknown): string {
+    if (!axios.isAxiosError(error)) return "Chưa kết nối được trợ lý AI. Bạn thử lại nhé.";
+    if (error.code === "ECONNABORTED") return "AI đang khởi động hoặc phản hồi chậm. Bạn thử lại sau ít phút nhé.";
+    if (!error.response) return "Chưa kết nối được trợ lý AI. Hãy kiểm tra server AI đã chạy chưa.";
+
+    switch (error.response.status) {
+        case 429:
+            return "AI đang quá tải lượt gọi. Bạn thử lại sau nhé.";
+        case 503:
+            return "Backend AI chưa được cấu hình API key.";
+        case 422:
+            return "Câu hỏi chưa hợp lệ. Bạn nhập lại giúp mình nhé.";
+        default:
+            return "Trợ lý AI đang gặp lỗi. Bạn thử lại sau nhé.";
+    }
+}
+
+export const sendChatMessage = createAsyncThunk<ChatResponse, ChatRequest, { rejectValue: string }>(
+    "chat/send",
+    async ({ question, history }, { rejectWithValue }) => {
+        try {
+            const products = await loadProductContext();
+            const response = await axios.post<ChatResponse>(
+                `${AI_URL}/api/chat`,
+                { question, history, products },
+                { timeout: 120000 }
+            );
             return response.data;
         } catch (error) {
-            let message = "Chưa kết nối được trợ lý AI. Bạn thử lại nhé.";
-            if (axios.isAxiosError(error)) {
-                if (error.response?.status === 429) message = "AI đang quá tải lượt gọi. Bạn thử lại sau nhé.";
-                if (error.response?.status === 503) message = "Backend AI chưa được cấu hình API key.";
-            }
-            return rejectWithValue(message);
+            return rejectWithValue(getChatErrorMessage(error));
         }
     }
 );
+
 const chatSlice = createSlice({
-    name: "chat", initialState, reducers: {
+    name: "chat",
+    initialState,
+    reducers: {
         setChatOpen(state, action: PayloadAction<boolean>) {
             state.isOpen = action.payload;
         },
         addUserMessage(state, action: PayloadAction<string>) {
-            state.messages.push({id: state.nextId++, role: "user", content: action.payload});
+            state.messages.push({ id: state.nextId++, role: "user", content: action.payload });
         },
         resetChat() {
             return initialState;
         }
-    }, extraReducers: builder => {
+    },
+    extraReducers: (builder) => {
         builder.addCase(sendChatMessage.pending, (state, action) => {
             state.loading = true;
             state.requestId = action.meta.requestId;
         });
+
         builder.addCase(sendChatMessage.fulfilled, (state, action) => {
             if (state.requestId !== action.meta.requestId) return;
             state.requestId = null;
@@ -114,6 +139,7 @@ const chatSlice = createSlice({
             });
             state.loading = false;
         });
+
         builder.addCase(sendChatMessage.rejected, (state, action) => {
             if (state.requestId !== action.meta.requestId) return;
             state.requestId = null;
@@ -127,5 +153,6 @@ const chatSlice = createSlice({
         });
     }
 });
-export const {setChatOpen, addUserMessage, resetChat} = chatSlice.actions;
+
+export const { setChatOpen, addUserMessage, resetChat } = chatSlice.actions;
 export default chatSlice.reducer;

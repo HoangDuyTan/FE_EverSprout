@@ -1,8 +1,8 @@
-import {useEffect} from "react";
-import {Building2, Sun, House, Tractor} from "lucide-react";
+import { useEffect } from "react";
+import { Building2, Sun, House, Tractor } from "lucide-react";
 import GrowingSpaceCard from "./GrowingSpaceCard";
-import {useAppDispatch, useAppSelector} from "../../../store/hooks";
-import {fetchProducts} from "../../../store/productSlice";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { fetchProducts } from "../../../store/productSlice";
 
 const growingSpaces = [
     {
@@ -37,7 +37,7 @@ const growingSpaces = [
 
 export default function GrowingSpaceSection() {
     const dispatch = useAppDispatch();
-    const {items: products, loading, error} = useAppSelector(state => state.products);
+    const { items: products, loading, error } = useAppSelector((state) => state.products);
     useEffect(() => {
         void dispatch(fetchProducts());
     }, [dispatch]);
@@ -56,9 +56,14 @@ export default function GrowingSpaceSection() {
                     const count = products.filter((product) => product.category === space.category).length;
                     const countText = loading ? "Đang tải..." : error ? "Chưa tải được" : `${count} sản phẩm`;
                     return (
-                        <GrowingSpaceCard key={space.id} icon={space.icon} title={space.title}
-                                          description={space.description} category={space.category}
-                                          countText={countText}/>
+                        <GrowingSpaceCard
+                            key={space.id}
+                            icon={space.icon}
+                            title={space.title}
+                            description={space.description}
+                            category={space.category}
+                            countText={countText}
+                        />
                     );
                 })}
             </div>

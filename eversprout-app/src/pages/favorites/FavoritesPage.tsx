@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -6,9 +6,9 @@ import ProductToolbar from "../products/components/ProductToolbar";
 import ProductSidebar from "../products/components/ProductSidebar";
 import ProductGrid from "../products/components/ProductGrid";
 import Pagination from "../../components/common/Pagination";
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {clearFavorites} from "../../store/favoritesSlice";
-import {fetchProducts} from "../../store/productSlice";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { clearFavorites } from "../../store/favoritesSlice";
+import { fetchProducts } from "../../store/productSlice";
 import "../../styles/pages/products/product-listing-page.css";
 import "../../styles/pages/favorites/favorites-page.css";
 
@@ -16,8 +16,8 @@ const PRODUCTS_PER_PAGE = 6;
 
 export default function FavoritesPage() {
     const dispatch = useAppDispatch();
-    const {items: products, loading, error} = useAppSelector(state => state.products);
-    const favoriteIds = useAppSelector(state => state.favorites.ids);
+    const { items: products, loading, error } = useAppSelector((state) => state.products);
+    const favoriteIds = useAppSelector((state) => state.favorites.ids);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceRange, setPriceRange] = useState("all");
@@ -40,10 +40,11 @@ export default function FavoritesPage() {
         if (searchTerm.trim()) {
             const keyword = searchTerm.toLowerCase();
 
-            res = res.filter((product) =>
-                product.name.toLowerCase().includes(keyword) ||
-                product.scientificName.toLowerCase().includes(keyword) ||
-                product.origin.toLowerCase().includes(keyword)
+            res = res.filter(
+                (product) =>
+                    product.name.toLowerCase().includes(keyword) ||
+                    product.scientificName.toLowerCase().includes(keyword) ||
+                    product.origin.toLowerCase().includes(keyword)
             );
         }
 
@@ -150,7 +151,9 @@ export default function FavoritesPage() {
                         {favoriteProducts.length > 0 && (
                             <div className="favorites-heading-actions">
                                 <strong>{favoriteProducts.length} sản phẩm yêu thích</strong>
-                                <button type="button" onClick={handleClearFavorites}>Xóa tất cả</button>
+                                <button type="button" onClick={handleClearFavorites}>
+                                    Xóa tất cả
+                                </button>
                             </div>
                         )}
                     </div>
@@ -184,14 +187,15 @@ export default function FavoritesPage() {
 
                                 <div className="product-page-main">
                                     {filteredProducts.length === 0 ? (
-                                        <div className="favorites-empty">
-                                            Không tìm thấy sản phẩm phù hợp.
-                                        </div>
+                                        <div className="favorites-empty">Không tìm thấy sản phẩm phù hợp.</div>
                                     ) : (
                                         <>
                                             <ProductGrid products={currentProducts}/>
-                                            <Pagination page={currentPage} totalPages={totalPages}
-                                                        onChange={setCurrentPage}/>
+                                            <Pagination
+                                                page={currentPage}
+                                                totalPages={totalPages}
+                                                onChange={setCurrentPage}
+                                            />
                                         </>
                                     )}
                                 </div>

@@ -43,6 +43,23 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers.get("access-control-allow-origin"), "http://localhost:5173")
 
+    def test_cors_preflight_other_local_port(self):
+        for origin in ["http://localhost:5175", "http://127.0.0.1:4173"]:
+            response = self.client.options("/api/chat", headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            })
+            self.assertEqual(response.status_code, 200, origin)
+            self.assertEqual(response.headers.get("access-control-allow-origin"), origin)
+
+    def test_cors_rejects_remote_origin(self):
+        response = self.client.options("/api/chat", headers={
+            "Origin": "http://evil.example.com",
+            "Access-Control-Request-Method": "POST",
+        })
+        self.assertIsNone(response.headers.get("access-control-allow-origin"))
+
     def test_validation(self):
         response = self.client.post("/api/chat", json={"question": "   "})
         self.assertEqual(response.status_code, 422)

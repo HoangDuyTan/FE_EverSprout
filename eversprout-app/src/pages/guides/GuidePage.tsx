@@ -1,4 +1,4 @@
-import {useMemo, useState, useEffect} from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -9,8 +9,8 @@ import GuideToolbar from "./components/GuideToolbar";
 import GuideFilter from "./components/GuideFilter";
 import GuideCard from "./components/GuideCard";
 
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {fetchGuides} from "../../store/guideSlice";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchGuides } from "../../store/guideSlice";
 
 import "../../styles/pages/guides/guide-page.css";
 
@@ -23,7 +23,7 @@ export default function GuidePage() {
     const [page, setPage] = useState(1);
 
     const dispatch = useAppDispatch();
-    const {items: guides, loading, error} = useAppSelector(state => state.guides);
+    const { items: guides, loading, error } = useAppSelector((state) => state.guides);
     useEffect(() => {
         void dispatch(fetchGuides());
     }, [dispatch]);
@@ -34,10 +34,11 @@ export default function GuidePage() {
         if (search.trim()) {
             const keyword = search.toLowerCase();
 
-            res = res.filter((guide) =>
-                guide.title.toLowerCase().includes(keyword) ||
-                guide.desc.toLowerCase().includes(keyword) ||
-                guide.category.toLowerCase().includes(keyword)
+            res = res.filter(
+                (guide) =>
+                    guide.title.toLowerCase().includes(keyword) ||
+                    guide.desc.toLowerCase().includes(keyword) ||
+                    guide.category.toLowerCase().includes(keyword)
             );
         }
 

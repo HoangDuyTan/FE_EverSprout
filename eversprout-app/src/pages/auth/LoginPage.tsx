@@ -1,23 +1,14 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-    AlertCircle,
-    ArrowRight,
-    CircleCheck,
-    Eye,
-    EyeOff,
-    Lock,
-    Mail,
-    Sprout
-} from "lucide-react";
+import { AlertCircle, ArrowRight, CircleCheck, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
-import {getUsers} from "../../service/userService";
-import {useAppDispatch} from "../../store/hooks";
-import {loginSuccess} from "../../store/authSlice";
-import {isValidEmail, isValidPhone, normalizePhone} from "../../utils/authValidation";
+import { getUsers } from "../../service/userService";
+import { useAppDispatch } from "../../store/hooks";
+import { loginSuccess } from "../../store/authSlice";
+import { isValidEmail, isValidPhone, normalizePhone } from "../../utils/authValidation";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -56,9 +47,10 @@ export default function LoginPage() {
         try {
             const users = await getUsers();
 
-            const user = users.find((item) =>
-                item.email.toLowerCase() === trimmed.toLowerCase() ||
-                normalizePhone(item.phone) === normalizePhone(trimmed)
+            const user = users.find(
+                (item) =>
+                    item.email.toLowerCase() === trimmed.toLowerCase() ||
+                    normalizePhone(item.phone) === normalizePhone(trimmed)
             );
 
             if (!user || user.password !== password) {
@@ -73,7 +65,6 @@ export default function LoginPage() {
             setTimeout(() => {
                 navigate("/");
             }, 900);
-
         } catch {
             setError("Không thể kết nối đến server. Vui lòng thử lại.");
         } finally {
@@ -83,8 +74,8 @@ export default function LoginPage() {
 
     return (
         <>
-            <Header />
-            <Navbar />
+            <Header/>
+            <Navbar/>
             <main className="auth-page">
                 <div className="container">
                     <div className="auth-container">
@@ -104,14 +95,14 @@ export default function LoginPage() {
 
                             {error && (
                                 <div className="auth-alert error" role="alert">
-                                    <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                                    <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }}/>
                                     <span>{error}</span>
                                 </div>
                             )}
 
                             {successMessage && (
                                 <div className="auth-alert success" role="status">
-                                    <CircleCheck size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                                    <CircleCheck size={18} style={{ flexShrink: 0, marginTop: 1 }}/>
                                     <span>{successMessage}</span>
                                 </div>
                             )}
@@ -125,14 +116,17 @@ export default function LoginPage() {
                                     </label>
                                     <div className="auth-input-wrapper">
                                         <span className="auth-input-icon">
-                                            <Mail size={18} />
+                                            <Mail size={18}/>
                                         </span>
                                         <input
                                             id="login-identifier"
                                             type="text"
                                             placeholder="Nhập email hoặc SĐT"
                                             value={identifier}
-                                            onChange={(e) => {setIdentifier(e.target.value); setError("");}}
+                                            onChange={(e) => {
+                                                setIdentifier(e.target.value);
+                                                setError("");
+                                            }}
                                             autoComplete="username"
                                         />
                                     </div>
@@ -146,14 +140,17 @@ export default function LoginPage() {
                                     </label>
                                     <div className="auth-input-wrapper">
                                         <span className="auth-input-icon">
-                                            <Lock size={18} />
+                                            <Lock size={18}/>
                                         </span>
                                         <input
                                             id="login-password"
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Nhập mật khẩu của bạn"
                                             value={password}
-                                            onChange={(e) => {setPassword(e.target.value); setError("");}}
+                                            onChange={(e) => {
+                                                setPassword(e.target.value);
+                                                setError("");
+                                            }}
                                             autoComplete="current-password"
                                         />
                                         <button
@@ -163,7 +160,7 @@ export default function LoginPage() {
                                             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                                             aria-pressed={showPassword}
                                         >
-                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                            {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                                         </button>
                                     </div>
                                 </div>
@@ -196,9 +193,7 @@ export default function LoginPage() {
                             <button
                                 type="button"
                                 className="auth-social-btn"
-                                onClick={() =>
-                                    setSuccessMessage("Cổng xác thực Google của EverSprout đang phát triển")
-                                }
+                                onClick={() => setSuccessMessage("Cổng xác thực Google của EverSprout đang phát triển")}
                             >
                                 <span>Google</span>
                             </button>
@@ -211,7 +206,7 @@ export default function LoginPage() {
                     </div>
                 </div>
             </main>
-            <Footer />
+            <Footer/>
         </>
     );
 }

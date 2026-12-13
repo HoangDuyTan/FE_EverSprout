@@ -1,5 +1,7 @@
 import os
 import re
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -10,20 +12,25 @@ from groq import Groq
 from pydantic import BaseModel, Field, field_validator
 
 from intent_router import classify_intent
-from search_papers import search_papers
+from search_papers import search_papers, warm_up
 
 BASE_DIR = Path(__file__).resolve().parent
 
 load_dotenv(BASE_DIR.parent / ".env", override=True)
-app = FastAPI(title="EverSprout AI API", version="1.0.0")
-origins = os.getenv(
-    "CHAT_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,"
-    "http://localhost:5174,http://127.0.0.1:5174",
-)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    threading.Thread(target=warm_up, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="EverSprout AI API", version="1.0.0", lifespan=lifespan)
+origins = os.getenv("CHAT_ALLOWED_ORIGINS", "")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

@@ -1,5 +1,5 @@
-import {FormEvent, KeyboardEvent, useRef, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import { FormEvent, KeyboardEvent, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
     AlertCircle,
     ArrowLeft,
@@ -7,7 +7,6 @@ import {
     CircleCheck,
     Eye,
     EyeOff,
-    KeyRound,
     Lock,
     Mail,
     RefreshCw,
@@ -17,10 +16,10 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
-import {getUsers, resetPassword} from "../../service/userService";
-import {useAppDispatch} from "../../store/hooks";
-import {logout} from "../../store/authSlice";
-import {isValidEmail, isValidPhone, normalizePhone, validatePassword} from "../../utils/authValidation";
+import { getUsers, resetPassword } from "../../service/userService";
+import { useAppDispatch } from "../../store/hooks";
+import { logout } from "../../store/authSlice";
+import { isValidEmail, isValidPhone, normalizePhone, validatePassword } from "../../utils/authValidation";
 
 type Step = 1 | 2 | 3;
 
@@ -93,9 +92,7 @@ export default function ForgotPasswordPage() {
             setOtp(["", "", "", "", "", ""]);
             setStep(2);
 
-            setInfoMessage(
-                `Mã OTP DEMO: ${code}. Mã chỉ hiển thị để thử nghiệm, không được gửi qua Email/SMS.`
-            );
+            setInfoMessage(`Mã OTP DEMO: ${code}. Mã chỉ hiển thị để thử nghiệm, không được gửi qua Email/SMS.`);
         } catch {
             setError("Không thể kết nối JSON Server. Vui lòng thử lại.");
         } finally {
@@ -106,19 +103,14 @@ export default function ForgotPasswordPage() {
     const handleOtpChange = (index: number, value: string) => {
         const digit = value.replace(/\D/g, "").slice(-1);
 
-        setOtp((previous) =>
-            previous.map((item, i) => (i === index ? digit : item))
-        );
+        setOtp((previous) => previous.map((item, i) => (i === index ? digit : item)));
 
         if (digit && index < 5) {
             otpRefs.current[index + 1]?.focus();
         }
     };
 
-    const handleOtpKeyDown = (
-        index: number,
-        e: KeyboardEvent<HTMLInputElement>
-    ) => {
+    const handleOtpKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Backspace" && !otp[index] && index > 0) {
             otpRefs.current[index - 1]?.focus();
         }
@@ -185,9 +177,7 @@ export default function ForgotPasswordPage() {
 
             setFinished(true);
 
-            setInfoMessage(
-                "Đổi mật khẩu thành công! Đang chuyển đến trang Đăng nhập..."
-            );
+            setInfoMessage("Đổi mật khẩu thành công! Đang chuyển đến trang Đăng nhập...");
 
             setTimeout(() => {
                 navigate("/login");
@@ -214,42 +204,25 @@ export default function ForgotPasswordPage() {
                             </Link>
 
                             <div className="auth-header">
-
                                 <h1>Quên mật khẩu?</h1>
-
                             </div>
 
-                            <div
-                                className="auth-stepper"
-                                aria-label="Tiến trình khôi phục mật khẩu"
-                            >
-                                <div
-                                    className={`auth-step ${
-                                        step === 1 ? "active" : "completed"
-                                    }`}
-                                >
+                            <div className="auth-stepper" aria-label="Tiến trình khôi phục mật khẩu">
+                                <div className={`auth-step ${step === 1 ? "active" : "completed"}`}>
                                     <span className="auth-step-circle">1</span>
                                     <span>Xác minh</span>
                                 </div>
 
                                 <div className="auth-step-line"/>
 
-                                <div
-                                    className={`auth-step ${
-                                        step === 2 ? "active" : step > 2 ? "completed" : ""
-                                    }`}
-                                >
+                                <div className={`auth-step ${step === 2 ? "active" : step > 2 ? "completed" : ""}`}>
                                     <span className="auth-step-circle">2</span>
                                     <span>Mã OTP</span>
                                 </div>
 
                                 <div className="auth-step-line"/>
 
-                                <div
-                                    className={`auth-step ${
-                                        step === 3 ? "active" : ""
-                                    }`}
-                                >
+                                <div className={`auth-step ${step === 3 ? "active" : ""}`}>
                                     <span className="auth-step-circle">3</span>
                                     <span>Mật khẩu mới</span>
                                 </div>
@@ -269,10 +242,7 @@ export default function ForgotPasswordPage() {
                             )}
 
                             {infoMessage && (
-                                <div
-                                    className="auth-alert success"
-                                    role="status"
-                                >
+                                <div className="auth-alert success" role="status">
                                     <CircleCheck
                                         size={18}
                                         style={{
@@ -313,11 +283,7 @@ export default function ForgotPasswordPage() {
                                         </div>
                                     </div>
 
-                                    <button
-                                        type="submit"
-                                        className="auth-submit-btn"
-                                        disabled={loading}
-                                    >
+                                    <button type="submit" className="auth-submit-btn" disabled={loading}>
                                         <span>{loading ? "Đang kiểm tra..." : "Tạo mã OTP demo"}</span>
                                         <ArrowRight size={18}/>
                                     </button>
@@ -346,12 +312,8 @@ export default function ForgotPasswordPage() {
                                                     maxLength={1}
                                                     className="otp-input"
                                                     value={digit}
-                                                    onChange={(e) =>
-                                                        handleOtpChange(index, e.target.value)
-                                                    }
-                                                    onKeyDown={(e) =>
-                                                        handleOtpKeyDown(index, e)
-                                                    }
+                                                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                                                    onKeyDown={(e) => handleOtpKeyDown(index, e)}
                                                     aria-label={`Chữ số OTP thứ ${index + 1}`}
                                                 />
                                             ))}
@@ -361,15 +323,18 @@ export default function ForgotPasswordPage() {
                                     <div className="otp-resend-row">
                                         <span>Muốn tạo mã demo khác?</span>
 
-                                        <button type="button" className="otp-resend-btn" onClick={() => {
-                                            const code = createDemoOtp();
+                                        <button
+                                            type="button"
+                                            className="otp-resend-btn"
+                                            onClick={() => {
+                                                const code = createDemoOtp();
 
-                                            setDemoOtp(code);
-                                            setOtp(["", "", "", "", "", ""]);
-                                            setOtpVerified(false);
-                                            setError("");
-                                            setInfoMessage(`Mã OTP DEMO mới: ${code}. Mã cũ không còn hiệu lực.`);
-                                        }}
+                                                setDemoOtp(code);
+                                                setOtp(["", "", "", "", "", ""]);
+                                                setOtpVerified(false);
+                                                setError("");
+                                                setInfoMessage(`Mã OTP DEMO mới: ${code}. Mã cũ không còn hiệu lực.`);
+                                            }}
                                         >
                                             <RefreshCw
                                                 size={13}
@@ -425,9 +390,7 @@ export default function ForgotPasswordPage() {
 
                                             <input
                                                 id="forgot-new-password"
-                                                type={
-                                                    showNewPassword ? "text" : "password"
-                                                }
+                                                type={showNewPassword ? "text" : "password"}
                                                 placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)"
                                                 value={newPassword}
                                                 onChange={(e) => {
@@ -438,20 +401,19 @@ export default function ForgotPasswordPage() {
                                                 autoComplete="new-password"
                                             />
 
-                                            <button type="button" className="auth-password-toggle" onClick={() =>
-                                                setShowNewPassword((prev) => !prev)
-                                            }
-                                                    aria-label={
-                                                        showNewPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-                                                    }
-                                                    aria-pressed={showNewPassword}
+                                            <button
+                                                type="button"
+                                                className="auth-password-toggle"
+                                                onClick={() => setShowNewPassword((prev) => !prev)}
+                                                aria-label={showNewPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                                aria-pressed={showNewPassword}
                                             >
-                                                {showNewPassword
-                                                    ? <EyeOff size={18}/>
-                                                    : <Eye size={18}/>}
+                                                {showNewPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                                             </button>
                                         </div>
-                                        <p className="auth-field-hint">6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.</p>
+                                        <p className="auth-field-hint">
+                                            6–64 ký tự, gồm chữ và số, không chứa khoảng trắng.
+                                        </p>
                                     </div>
 
                                     <div className="auth-field">
@@ -469,9 +431,7 @@ export default function ForgotPasswordPage() {
 
                                             <input
                                                 id="forgot-confirm-password"
-                                                type={
-                                                    showConfirmPassword ? "text" : "password"
-                                                }
+                                                type={showConfirmPassword ? "text" : "password"}
                                                 placeholder="Nhập lại mật khẩu mới"
                                                 value={confirmPassword}
                                                 onChange={(e) => {
@@ -484,7 +444,11 @@ export default function ForgotPasswordPage() {
                                                 type="button"
                                                 className="auth-password-toggle"
                                                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                                                aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                                                aria-label={
+                                                    showConfirmPassword
+                                                        ? "Ẩn mật khẩu xác nhận"
+                                                        : "Hiện mật khẩu xác nhận"
+                                                }
                                                 aria-pressed={showConfirmPassword}
                                             >
                                                 {showConfirmPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
@@ -501,9 +465,7 @@ export default function ForgotPasswordPage() {
 
                             <div className="auth-footer-switch">
                                 Bạn chưa có tài khoản?
-                                <Link to="/register">
-                                    Đăng ký thành viên
-                                </Link>
+                                <Link to="/register">Đăng ký thành viên</Link>
                             </div>
                         </section>
                     </div>

@@ -1,13 +1,8 @@
 import {FormEvent, useEffect, useState} from "react";
 import {MapPin, Pencil, Plus, Trash2} from "lucide-react";
-import {
-    SavedAddress,
-    getAddresses,
-    createAddress,
-    updateAddress,
-    deleteAddress,
-    updateAddressDefault
-} from "../../../service/addressService";
+import type {SavedAddress} from "../../../service/addressService";
+import {useAppDispatch, useAppSelector} from "../../../store/hooks";
+import {fetchAddresses, saveAddress, removeAddress, markDefaultAddress} from "../../../store/addressesSlice";
 
 const emptyDraft = {
     receiver: "",
@@ -19,42 +14,27 @@ const emptyDraft = {
 };
 
 export default function AddressBookTab() {
-    const userId = Number(localStorage.getItem("eversprout-user-id"));
+    const dispatch = useAppDispatch();
+    const userId = useAppSelector(state => state.auth.userId);
+    const {items: addresses, loading, error: loadError} = useAppSelector(state => state.addresses);
 
-    const [addresses, setAddresses] = useState<SavedAddress[]>([]);
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [draft, setDraft] = useState(emptyDraft);
 
-    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
+    const [actionError, setError] = useState("");
+    const error = actionError || loadError;
     const [success, setSuccess] = useState("");
 
     const inputClass = "w-full h-[44px] px-3.5 bg-[#f5f7fb] border border-solid border-[#cbd5e1] rounded-xl text-[13.5px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
 
     useEffect(() => {
-        if (!userId) {
-            setError("Vui lòng đăng nhập để xem sổ địa chỉ.");
-            setLoading(false);
-            return;
-        }
-
-        getAddresses(userId)
-            .then((data) => {
-                setAddresses(data);
-            })
-            .catch(() => {
-                setError("Không tải được sổ địa chỉ. Kiểm tra JSON Server.");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, [userId]);
+        if (userId) void dispatch(fetchAddresses(userId));
+    }, [userId, dispatch]);
 
     async function reloadAddresses() {
-        const data = await getAddresses(userId);
-        setAddresses(data);
+        if (userId) await dispatch(fetchAddresses(userId)).unwrap();
     }
 
     function closeForm() {
@@ -129,11 +109,7 @@ export default function AddressBookTab() {
                 isDefault: editingId === null ? addresses.length === 0 : oldAddress?.isDefault === true
             };
 
-            if (editingId === null) {
-                await createAddress(addressData);
-            } else {
-                await updateAddress(editingId, addressData);
-            }
+            await dispatch(saveAddress({ id: editingId ?? undefined, data: addressData })).unwrap();
 
             await reloadAddresses();
 
@@ -155,12 +131,8 @@ export default function AddressBookTab() {
         setSaving(true);
 
         try {
-            const current = addresses.find((item) => item.isDefault);
-            if (current && current.id !== id) {
-                await updateAddressDefault(current.id, false);
-            }
-
-            await updateAddressDefault(id, true);
+            if (!userId) throw new Error("Vui lòng đăng nhập.");
+            await dispatch(markDefaultAddress({ id, userId })).unwrap();
             await reloadAddresses();
 
             setSuccess("Đã thay đổi địa chỉ mặc định.");
@@ -183,12 +155,12 @@ export default function AddressBookTab() {
         setSaving(true);
 
         try {
-            await deleteAddress(item.id);
+            await dispatch(removeAddress(item.id)).unwrap();
 
             const remaining = addresses.filter((address) => address.id !== item.id);
 
             if (item.isDefault && remaining.length > 0) {
-                await updateAddressDefault(remaining[0].id, true);
+                if (userId) await dispatch(markDefaultAddress({ id: remaining[0].id, userId })).unwrap();
             }
 
             await reloadAddresses();

@@ -5,10 +5,14 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { formatPrice } from "../../data/cart";
-import { ApiCartItem, clearCartItems, getCartItems, getCartUserId } from "../../service/cartService";
+import {getCartUserId} from "../../service/cartService";
 import { getUserById } from "../../service/userService";
-import { getAddresses, SavedAddress } from "../../service/addressService";
-import { createOrder, OrderData } from "../../service/orderService";
+import type {SavedAddress} from "../../service/addressService";
+import type {OrderData} from "../../service/orderService";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {fetchCart, emptyCart} from "../../store/cartSlice";
+import {fetchAddresses} from "../../store/addressesSlice";
+import {placeOrder} from "../../store/ordersSlice";
 import { calculateCart, COUPON_CODE } from "../../utils/cartCalculations";
 import { createVnpayPaymentUrl, verifyVnpayReturn } from "../../utils/vnpay";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
@@ -26,12 +30,13 @@ interface PendingVnpayPayload {
 }
 
 export default function PaymentPage() {
+    const dispatch = useAppDispatch();
+    const items = useAppSelector(state => state.cart.items);
+    const savedAddresses = useAppSelector(state => state.addresses.items);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const vnpayHandledRef = useRef(false);
 
-    const [items, setItems] = useState<ApiCartItem[]>([]);
-    const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
     const [selectedAddressId, setSelectedAddressId] = useState<number | "custom">("custom");
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
@@ -95,18 +100,18 @@ export default function PaymentPage() {
 
             try {
                 const pending = JSON.parse(rawPending) as PendingVnpayPayload;
-                await createOrder(pending.orderData);
-                await clearCartItems();
-
+                await dispatch(placeOrder(pending.orderData)).unwrap();
                 if (active) {
                     setOrderCode(pending.orderCode);
                     setRecipient(pending.recipient);
                     setPayment("vnpay");
                     setCompletedTotal(pending.orderData.total);
-                    setSubmitted(true);
+                    setSubmitted(true); // Hiện xác nhận trước khi giỏ bị làm rỗng.
                     setLoading(false);
-                    navigate("/payment", { replace: true });
                 }
+                try { await dispatch(emptyCart()).unwrap(); }
+                catch { if (active) setVnpayError("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng."); }
+                if (active) navigate("/payment", { replace: true });
                 return true;
             } catch {
                 if (active) {
@@ -122,15 +127,13 @@ export default function PaymentPage() {
             if (handled || !active) return;
 
             try {
-                const [cartItems, user, addresses] = await Promise.all([
-                    getCartItems(),
+                const [, user, addresses] = await Promise.all([
+                    dispatch(fetchCart()).unwrap(),
                     getUserById(userId),
-                    getAddresses(userId)
+                    dispatch(fetchAddresses(userId)).unwrap()
                 ]);
                 if (!active) return;
 
-                setItems(cartItems);
-                setSavedAddresses(addresses);
 
                 const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0];
                 if (defaultAddr) {
@@ -282,10 +285,11 @@ export default function PaymentPage() {
         }
 
         try {
-            await createOrder(buildOrderPayload(userId, "cod"));
-            await clearCartItems();
+            await dispatch(placeOrder(buildOrderPayload(userId, "cod"))).unwrap();
             setCompletedTotal(total);
-            setSubmitted(true);
+            setSubmitted(true); // Đơn hàng đã được tạo thành công.
+            try { await dispatch(emptyCart()).unwrap(); }
+            catch { alert("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng."); }
             window.scrollTo({ top: 0, behavior: "smooth" });
         } catch {
             alert("Không thể lưu đơn hàng lên server. Vui lòng thử lại.");

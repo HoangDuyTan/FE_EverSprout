@@ -1,6 +1,8 @@
 import {useState} from "react";
 import {Clock, Mail, MapPin, Phone, Send} from "lucide-react";
-import {type Contact, createContact} from "../../service/contactService.ts";
+import type {Contact} from "../../service/contactService.ts";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {submitContact, resetContact} from "../../store/contactSlice";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -40,9 +42,8 @@ export default function ContactPage() {
         message: ""
     });
 
-    const [submitted, setSubmitted] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const dispatch = useAppDispatch();
+    const {submitted, loading, error} = useAppSelector(state => state.contact);
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
         const {name, value} = e.target;
@@ -52,36 +53,17 @@ export default function ContactPage() {
             [name]: value
         });
 
-        if (submitted) {
-            setSubmitted(false);
-        }
-
-        setError("");
+        dispatch(resetContact());
     }
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
-        setLoading(true);
-        setSubmitted(false);
-        setError("");
-
+        dispatch(resetContact());
         try {
-            await createContact(form);
-
-            setSubmitted(true);
-            setForm({
-                name: "",
-                email: "",
-                phone: "",
-                subject: "",
-                message: ""
-            });
-        } catch {
-            setError("Không thể gửi yêu cầu. Vui lòng thử lại.");
-        }
-
-        setLoading(false);
+            await dispatch(submitContact(form)).unwrap();
+            setForm({name: "", email: "", phone: "", subject: "", message: ""});
+        } catch {}
     }
 
     return (

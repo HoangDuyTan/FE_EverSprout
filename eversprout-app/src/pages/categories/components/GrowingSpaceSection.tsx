@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Building2, Sun, House, Tractor } from "lucide-react";
+import {useEffect} from "react";
+import {Building2, Sun, House, Tractor} from "lucide-react";
 import GrowingSpaceCard from "./GrowingSpaceCard";
-import { getProducts } from "../../../service/productService";
-import type { Product } from "../../../data/products";
+import {useAppDispatch, useAppSelector} from "../../../store/hooks";
+import {fetchProducts} from "../../../store/productSlice";
 
 const growingSpaces = [
     {
@@ -36,13 +36,11 @@ const growingSpaces = [
 ];
 
 export default function GrowingSpaceSection() {
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-
+    const dispatch = useAppDispatch();
+    const {items: products, loading, error} = useAppSelector(state => state.products);
     useEffect(() => {
-        getProducts().then((data) => setProducts(data)).catch(() => setError(true)).finally(() => setLoading(false));
-    }, []);
+        void dispatch(fetchProducts());
+    }, [dispatch]);
 
     return (
         <section className="growing-space-section">
@@ -56,9 +54,11 @@ export default function GrowingSpaceSection() {
             <div className="growing-space-grid">
                 {growingSpaces.map((space) => {
                     const count = products.filter((product) => product.category === space.category).length;
-                    const countText = loading ? "Đang tải...": error ? "Chưa tải được": `${count} sản phẩm`;
+                    const countText = loading ? "Đang tải..." : error ? "Chưa tải được" : `${count} sản phẩm`;
                     return (
-                        <GrowingSpaceCard key={space.id} icon={space.icon} title={space.title} description={space.description} category={space.category} countText={countText}/>
+                        <GrowingSpaceCard key={space.id} icon={space.icon} title={space.title}
+                                          description={space.description} category={space.category}
+                                          countText={countText}/>
                     );
                 })}
             </div>

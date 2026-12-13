@@ -18,6 +18,8 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
 import {getUsers, resetPassword} from "../../service/userService";
+import {useAppDispatch} from "../../store/hooks";
+import {logout} from "../../store/authSlice";
 import {isValidEmail, isValidPhone, normalizePhone, validatePassword} from "../../utils/authValidation";
 
 type Step = 1 | 2 | 3;
@@ -27,6 +29,7 @@ function createDemoOtp() {
 }
 
 export default function ForgotPasswordPage() {
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
     const [step, setStep] = useState<Step>(1);
@@ -178,8 +181,7 @@ export default function ForgotPasswordPage() {
         try {
             await resetPassword(userId, newPassword);
 
-            localStorage.removeItem("eversprout-user-id");
-            localStorage.removeItem("eversprout-logged-in");
+            dispatch(logout());
 
             setFinished(true);
 

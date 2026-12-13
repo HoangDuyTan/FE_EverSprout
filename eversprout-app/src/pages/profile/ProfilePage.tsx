@@ -11,7 +11,9 @@ import OrdersTab from "./components/OrdersTab";
 import ChangePasswordTab from "./components/ChangePasswordTab";
 import "./tailwind.css";
 import "../../styles/pages/profile/profile-page.css";
-import {getUserById, updateUser} from "../../service/userService";
+import {useAppDispatch, useAppSelector} from "../../store/hooks";
+import {fetchProfile, saveProfile} from "../../store/profileSlice";
+import {logout} from "../../store/authSlice";
 
 const tabTitle: Record<ProfileTab, string> = {
     info: "Thông tin cá nhân",
@@ -22,6 +24,13 @@ const tabTitle: Record<ProfileTab, string> = {
 
 export default function ProfilePage() {
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
+    const auth = useAppSelector(state => state.auth);
+    const {current: user, loading, error} = useAppSelector(state => state.profile);
+    const profile: UserProfile | null = user ? {
+        memberId: "ES-" + user.id, joinedAt: "Chưa ghi nhận", fullName: user.fullName,
+        phone: user.phone, email: user.email, birthday: user.birthday || "", gender: user.gender || "other"
+    } : null;
     const [searchParams] = useSearchParams();
     const tabParam = searchParams.get("tab") as ProfileTab | null;
     const initialTab: ProfileTab =
@@ -36,46 +45,18 @@ export default function ProfilePage() {
             navigate("/profile", {replace: true});
         }
     };
-    const [profile, setProfile] = useState<UserProfile | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
     useEffect(() => {
-        const id = Number(localStorage.getItem("eversprout-user-id"));
-        if (!id || localStorage.getItem("eversprout-logged-in") !== "true") {
-            navigate("/login", {replace: true});
+        if (!auth.loggedIn || !auth.userId) {
+            navigate("/login", { replace: true });
             return;
         }
-
-        getUserById(id).then((user) => {
-            setProfile({
-                memberId: "ES-" + user.id,
-                joinedAt: "Chưa ghi nhận",
-                fullName: user.fullName,
-                phone: user.phone,
-                email: user.email,
-                birthday: user.birthday || "",
-                gender: user.gender || "other"
-            });
-        }).catch(() => {
-            setError("Không thể tải thông tin tài khoản");
-        }).finally(() => {
-            setLoading(false);
-        });
-    }, [navigate]);
+        void dispatch(fetchProfile(auth.userId));
+    }, [auth.loggedIn, auth.userId, dispatch, navigate]);
 
     async function handleSave(updated: UserProfile) {
-        const id = Number(localStorage.getItem("eversprout-user-id"));
-
-        await updateUser(
-            id,
-            updated.fullName,
-            updated.phone,
-            updated.birthday,
-            updated.gender
-        );
-
-        setProfile(updated);
+        if (!auth.userId) throw new Error("Vui lòng đăng nhập.");
+        await dispatch(saveProfile({id: auth.userId, fullName: updated.fullName,
+            phone: updated.phone, birthday: updated.birthday, gender: updated.gender})).unwrap();
     }
 
     return (
@@ -114,8 +95,7 @@ export default function ProfilePage() {
                                 activeTab={activeTab}
                                 onSelectTab={handleSelectTab}
                                 onLogout={() => {
-                                    localStorage.removeItem("eversprout-user-id");
-                                    localStorage.removeItem("eversprout-logged-in");
+                                    dispatch(logout());
                                     navigate("/login");
                                 }}
                             />

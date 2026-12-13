@@ -15,10 +15,13 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import "../../styles/pages/auth/auth.css";
 import {getUsers} from "../../service/userService";
+import {useAppDispatch} from "../../store/hooks";
+import {loginSuccess} from "../../store/authSlice";
 import {isValidEmail, isValidPhone, normalizePhone} from "../../utils/authValidation";
 
 export default function LoginPage() {
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(true);
@@ -63,8 +66,7 @@ export default function LoginPage() {
                 return;
             }
 
-            localStorage.setItem("eversprout-user-id", String(user.id));
-            localStorage.setItem("eversprout-logged-in", "true");
+            dispatch(loginSuccess(user.id));
 
             setSuccessMessage("Đăng nhập thành công! Đang chuyển về trang chủ...");
 

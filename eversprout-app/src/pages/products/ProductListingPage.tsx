@@ -1,5 +1,5 @@
-import {useMemo, useState, useEffect} from "react";
-import {Link, useSearchParams} from "react-router-dom";
+import { useMemo, useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -10,9 +10,9 @@ import ProductSidebar from "./components/ProductSidebar";
 import ProductGrid from "./components/ProductGrid";
 import Pagination from "../../components/common/Pagination";
 
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {fetchProducts} from "../../store/productSlice";
-import {categoryGroups} from "../../data/categoryGroups";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchProducts } from "../../store/productSlice";
+import { categoryGroups } from "../../data/categoryGroups";
 
 import "../../styles/pages/products/product-listing-page.css";
 
@@ -26,7 +26,7 @@ export default function ProductListingPage() {
     const activeGroup = categoryGroups.find((group) => group.id === groupParam);
 
     const dispatch = useAppDispatch();
-    const {items: products, loading, error} = useAppSelector(state => state.products);
+    const { items: products, loading, error } = useAppSelector((state) => state.products);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceRange, setPriceRange] = useState("all");
@@ -53,7 +53,6 @@ export default function ProductListingPage() {
         setCurrentPage(1);
     }, [groupParam]);
 
-
     const filteredProducts = useMemo(() => {
         let res = [...products];
 
@@ -64,10 +63,11 @@ export default function ProductListingPage() {
         if (searchTerm.trim()) {
             const keyword = searchTerm.toLowerCase();
 
-            res = res.filter((product) =>
-                product.name.toLowerCase().includes(keyword) ||
-                product.scientificName.toLowerCase().includes(keyword) ||
-                product.origin.toLowerCase().includes(keyword)
+            res = res.filter(
+                (product) =>
+                    product.name.toLowerCase().includes(keyword) ||
+                    product.scientificName.toLowerCase().includes(keyword) ||
+                    product.origin.toLowerCase().includes(keyword)
             );
         }
 
@@ -130,17 +130,7 @@ export default function ProductListingPage() {
         }
 
         return res;
-    }, [
-        products,
-        groupParam,
-        searchTerm,
-        selectedCategories,
-        priceRange,
-        stockStatus,
-        ratingFilter,
-        sortOption
-    ]);
-
+    }, [products, groupParam, searchTerm, selectedCategories, priceRange, stockStatus, ratingFilter, sortOption]);
 
     const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
     const safePage = Math.min(currentPage, Math.max(1, totalPages));
@@ -161,9 +151,7 @@ export default function ProductListingPage() {
     const handleCategoryChange = (category: string) => {
         setSelectedCategories((current) => {
             if (current.includes(category)) {
-                return current.filter(
-                    (item) => item !== category
-                );
+                return current.filter((item) => item !== category);
             }
 
             return [...current, category];
@@ -195,7 +183,6 @@ export default function ProductListingPage() {
         setCurrentPage(1);
     };
 
-
     const handleResetFilters = () => {
         setSearchTerm("");
         setSelectedCategories([]);
@@ -219,22 +206,26 @@ export default function ProductListingPage() {
                             <span className="product-page-label">
                                 {activeGroup ? "Danh mục sản phẩm" : "Danh sách cây giống"}
                             </span>
-                            <h1>
-                                {activeGroup ? activeGroup.title : "Cây giống khỏe thuần chủng F1"}
-                            </h1>
+                            <h1>{activeGroup ? activeGroup.title : "Cây giống khỏe thuần chủng F1"}</h1>
                         </div>
 
-                        <span
-                            className="product-count">{loading ? "Đang tải..." : `${filteredProducts.length} sản phẩm`}</span>
+                        <span className="product-count">
+                            {loading ? "Đang tải..." : `${filteredProducts.length} sản phẩm`}
+                        </span>
                     </div>
 
                     {groupParam && activeGroup && (
                         <div className="product-group-active">
-                            <span> Đang xem nhóm: <strong>{activeGroup.title}</strong> </span>
-                            <button type="button" onClick={handleRemoveGroup}> Bỏ nhóm</button>
+                            <span>
+                                {" "}
+                                Đang xem nhóm: <strong>{activeGroup.title}</strong>{" "}
+                            </span>
+                            <button type="button" onClick={handleRemoveGroup}>
+                                {" "}
+                                Bỏ nhóm
+                            </button>
                         </div>
                     )}
-
 
                     <ProductToolbar
                         searchTerm={searchTerm}
@@ -269,7 +260,10 @@ export default function ProductListingPage() {
                             ) : filteredProducts.length === 0 ? (
                                 <div className="product-empty">
                                     <p>Không tìm thấy sản phẩm phù hợp.</p>
-                                    <button type="button" onClick={handleResetFilters}> Xóa bộ lọc</button>
+                                    <button type="button" onClick={handleResetFilters}>
+                                        {" "}
+                                        Xóa bộ lọc
+                                    </button>
                                 </div>
                             ) : (
                                 <>
@@ -277,7 +271,6 @@ export default function ProductListingPage() {
                                     <Pagination page={safePage} totalPages={totalPages} onChange={setCurrentPage}/>
                                 </>
                             )}
-
                         </div>
                     </div>
                 </div>

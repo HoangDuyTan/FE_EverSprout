@@ -1,12 +1,12 @@
-import {useEffect} from "react";
-import {useAppDispatch, useAppSelector} from "../../../store/hooks";
-import {fetchProducts} from "../../../store/productSlice";
-import {categoryGroups} from "../../../data/categoryGroups";
+import { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { fetchProducts } from "../../../store/productSlice";
+import { categoryGroups } from "../../../data/categoryGroups";
 import CategoryGroupCard from "./CategoryGroupCard";
 
 export default function CategoryGrid() {
     const dispatch = useAppDispatch();
-    const {items: products, loading, error} = useAppSelector(state => state.products);
+    const { items: products, loading, error } = useAppSelector((state) => state.products);
     useEffect(() => {
         void dispatch(fetchProducts());
     }, [dispatch]);

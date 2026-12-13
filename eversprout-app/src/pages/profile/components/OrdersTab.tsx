@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import type { Product } from "../../../data/products";
 import { formatPrice } from "../../../data/cart";
-import { getProducts } from "../../../service/productService";
-import {type OrderRecord, type OrderStatus} from "../../../service/orderService";
-import {useAppDispatch, useAppSelector} from "../../../store/hooks";
-import {fetchOrders, cancelExistingOrder} from "../../../store/ordersSlice";
-import {fetchProducts} from "../../../store/productSlice";
+import { type OrderRecord, type OrderStatus } from "../../../service/orderService";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { fetchOrders, cancelExistingOrder } from "../../../store/ordersSlice";
+import { fetchProducts } from "../../../store/productSlice";
 
 const statusLabel: Record<OrderRecord["status"], { text: string; className: string }> = {
     shipping: { text: "Đang giao", className: "bg-[#e0f2fe] text-[#0369a1]" },
@@ -24,11 +22,7 @@ function isSameDayAsToday(dateStr: string): boolean {
     if (!day || !month || !year) return false;
 
     const now = new Date();
-    return (
-        day === now.getDate() &&
-        month === now.getMonth() + 1 &&
-        year === now.getFullYear()
-    );
+    return day === now.getDate() && month === now.getMonth() + 1 && year === now.getFullYear();
 }
 
 interface OrdersTabProps {
@@ -38,11 +32,11 @@ interface OrdersTabProps {
 export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const {userId, loggedIn: isLoggedIn} = useAppSelector(state => state.auth);
-    const {items: orders, loading, error} = useAppSelector(state => state.orders);
-    const products = useAppSelector(state => state.products.items);
+    const { userId, loggedIn: isLoggedIn } = useAppSelector((state) => state.auth);
+    const { items: orders, loading, error } = useAppSelector((state) => state.orders);
+    const products = useAppSelector((state) => state.products.items);
 
-    const productsById = new Map(products.map(product => [product.id, product]));
+    const productsById = new Map(products.map((product) => [product.id, product]));
     const [filter, setFilter] = useState<OrderStatus>("all");
     const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
     const [cancelling, setCancelling] = useState(false);
@@ -56,7 +50,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
 
     useEffect(() => {
         if (!initialOrderCode) return;
-        const found = orders.find(order => order.code === initialOrderCode);
+        const found = orders.find((order) => order.code === initialOrderCode);
         if (found) setSelectedOrder(found);
     }, [initialOrderCode, orders]);
 
@@ -78,11 +72,9 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
     };
 
     const visibleOrders = orders.filter((order) => Number(order.userId) === userId);
-    const filteredOrders =
-        filter === "all" ? visibleOrders : visibleOrders.filter((order) => order.status === filter);
+    const filteredOrders = filter === "all" ? visibleOrders : visibleOrders.filter((order) => order.status === filter);
 
-    const canCancelSelected =
-        selectedOrder?.status === "shipping" && isSameDayAsToday(selectedOrder.date);
+    const canCancelSelected = selectedOrder?.status === "shipping" && isSameDayAsToday(selectedOrder.date);
 
     const closeModal = () => {
         setSelectedOrder(null);
@@ -94,7 +86,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
     return (
         <section className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-6">
             <h2 className="text-[18px] font-bold text-[#1f2937] mb-5">Đơn hàng của tôi</h2>
-            <div className="h-px bg-[#e5e7eb] mb-5 mt-5" />
+            <div className="h-px bg-[#e5e7eb] mb-5 mt-5"/>
 
             <div className="flex items-center gap-2 flex-wrap mb-5">
                 {[
@@ -119,9 +111,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
             </div>
 
             {loading ? (
-                <div className="py-10 text-center text-[#6b7280] text-[14px]">
-                    Đang tải đơn hàng...
-                </div>
+                <div className="py-10 text-center text-[#6b7280] text-[14px]">Đang tải đơn hàng...</div>
             ) : error ? (
                 <div className="py-10 text-center text-[#b91c1c] text-[14px]">{error}</div>
             ) : filteredOrders.length === 0 ? (
@@ -146,12 +136,14 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                                         <span className="font-mono font-bold text-[#1f2937]">#{order.code}</span>
                                         <span className="text-[#6b7280]">{order.date}</span>
                                     </div>
-                                    <span className={`px-2.5 py-0.5 rounded text-[12px] font-semibold ${badge.className}`}>
+                                    <span
+                                        className={`px-2.5 py-0.5 rounded text-[12px] font-semibold ${badge.className}`}
+                                    >
                                         {badge.text}
                                     </span>
                                 </div>
 
-                                <div className="h-px bg-[#e5e7eb]" />
+                                <div className="h-px bg-[#e5e7eb]"/>
 
                                 <div className="flex flex-col gap-3">
                                     {order.items.map((item) => {
@@ -192,12 +184,14 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                                     })}
                                 </div>
 
-                                <div className="h-px bg-[#e5e7eb]" />
+                                <div className="h-px bg-[#e5e7eb]"/>
 
                                 <div className="flex items-center justify-between flex-wrap gap-3">
                                     <div className="text-[14px]">
                                         <span className="text-[#6b7280]">Tổng cộng: </span>
-                                        <strong className="text-[15.5px] text-[#197a35]">{formatPrice(order.total)}</strong>
+                                        <strong className="text-[15.5px] text-[#197a35]">
+                                            {formatPrice(order.total)}
+                                        </strong>
                                     </div>
                                     <button
                                         type="button"
@@ -239,9 +233,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                                         {statusLabel[selectedOrder.status].text}
                                     </span>
                                 </div>
-                                <p className="text-[13px] text-[#6b7280] mt-1">
-                                    Ngày đặt: {selectedOrder.date}
-                                </p>
+                                <p className="text-[13px] text-[#6b7280] mt-1">Ngày đặt: {selectedOrder.date}</p>
                             </div>
 
                             <button
@@ -250,11 +242,11 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                                 className="w-8 h-8 rounded-lg border border-solid border-[#e5e7eb] bg-white hover:bg-[#f3f4f6] text-[#6b7280] flex items-center justify-center cursor-pointer shrink-0"
                                 aria-label="Đóng"
                             >
-                                <X size={16} />
+                                <X size={16}/>
                             </button>
                         </div>
 
-                        <div className="h-px bg-[#e5e7eb] mb-4" />
+                        <div className="h-px bg-[#e5e7eb] mb-4"/>
 
                         <div className="flex flex-col gap-3.5 mb-4">
                             {selectedOrder.items.map((item) => {
@@ -279,16 +271,18 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                                             />
                                         )}
                                         <div className="grow min-w-0">
-                                            <h4 className="text-[14.5px] font-semibold text-[#1f2937]">
-                                                {name}
-                                            </h4>
+                                            <h4 className="text-[14.5px] font-semibold text-[#1f2937]">{name}</h4>
                                             {product?.scientificName && (
                                                 <p className="text-[12px] text-[#6b7280] italic mt-0.5">
                                                     {product.scientificName}
                                                 </p>
                                             )}
                                             <p className="text-[12.5px] text-[#4b5563] mt-1">
-                                                {variant ? `${variant.name} · ` : product?.propagation ? `${product.propagation} · ` : ""}
+                                                {variant
+                                                    ? `${variant.name} · `
+                                                    : product?.propagation
+                                                      ? `${product.propagation} · `
+                                                      : ""}
                                                 Đơn giá: {formatPrice(unitPrice)} × {item.quantity}
                                             </p>
                                         </div>
@@ -302,7 +296,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
                             })}
                         </div>
 
-                        <div className="h-px bg-[#e5e7eb] mb-4" />
+                        <div className="h-px bg-[#e5e7eb] mb-4"/>
 
                         <div className="flex items-center justify-between mb-4">
                             <span className="font-semibold text-[15px] text-[#1f2937]">Tổng thanh toán</span>

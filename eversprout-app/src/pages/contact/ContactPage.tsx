@@ -1,8 +1,8 @@
-import {useState} from "react";
-import {Clock, Mail, MapPin, Phone, Send} from "lucide-react";
-import type {Contact} from "../../service/contactService.ts";
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {submitContact, resetContact} from "../../store/contactSlice";
+import { useState } from "react";
+import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import type { Contact } from "../../service/contactService.ts";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { submitContact, resetContact } from "../../store/contactSlice";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
@@ -43,10 +43,10 @@ export default function ContactPage() {
     });
 
     const dispatch = useAppDispatch();
-    const {submitted, loading, error} = useAppSelector(state => state.contact);
+    const { submitted, loading, error } = useAppSelector((state) => state.contact);
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
-        const {name, value} = e.target;
+        const { name, value } = e.target;
 
         setForm({
             ...form,
@@ -62,7 +62,7 @@ export default function ContactPage() {
         dispatch(resetContact());
         try {
             await dispatch(submitContact(form)).unwrap();
-            setForm({name: "", email: "", phone: "", subject: "", message: ""});
+            setForm({ name: "", email: "", phone: "", subject: "", message: "" });
         } catch {}
     }
 
@@ -76,8 +76,10 @@ export default function ContactPage() {
                     <div className="container">
                         <span className="contact-label">Liên hệ EverSprout</span>
                         <h1>Chúng tôi luôn sẵn sàng hỗ trợ bạn</h1>
-                        <p>Bạn cần tư vấn chọn cây, chăm sóc cây hoặc hỗ trợ đơn hàng? Hãy để lại thông tin, EverSprout
-                            sẽ hỗ trợ sớm nhất có thể.</p>
+                        <p>
+                            Bạn cần tư vấn chọn cây, chăm sóc cây hoặc hỗ trợ đơn hàng? Hãy để lại thông tin, EverSprout
+                            sẽ hỗ trợ sớm nhất có thể.
+                        </p>
                     </div>
                 </section>
 
@@ -95,7 +97,9 @@ export default function ContactPage() {
 
                                     return (
                                         <div className="contact-info-item" key={item.title}>
-                                            <div className="contact-info-icon"><Icon size={20}/></div>
+                                            <div className="contact-info-icon">
+                                                <Icon size={20}/>
+                                            </div>
 
                                             <div>
                                                 <span>{item.title}</span>
@@ -110,8 +114,8 @@ export default function ContactPage() {
                                 <strong>Tư vấn cây giống miễn phí</strong>
 
                                 <p>
-                                    Bạn có thể mô tả diện tích vườn, điều kiện ánh sáng
-                                    và loại cây muốn trồng để được tư vấn phù hợp hơn.
+                                    Bạn có thể mô tả diện tích vườn, điều kiện ánh sáng và loại cây muốn trồng để được
+                                    tư vấn phù hợp hơn.
                                 </p>
                             </div>
                         </div>
@@ -126,27 +130,53 @@ export default function ContactPage() {
                                 <div className="contact-form-row">
                                     <div className="contact-form-group">
                                         <label htmlFor="name">Họ và tên</label>
-                                        <input id="name" name="name" type="text" value={form.name}
-                                               placeholder="Nguyễn Văn A" onChange={handleChange} required/>
+                                        <input
+                                            id="name"
+                                            name="name"
+                                            type="text"
+                                            value={form.name}
+                                            placeholder="Nguyễn Văn A"
+                                            onChange={handleChange}
+                                            required
+                                        />
                                     </div>
 
                                     <div className="contact-form-group">
                                         <label htmlFor="phone">Số điện thoại</label>
-                                        <input id="phone" name="phone" type="tel" value={form.phone}
-                                               placeholder="09xxxxxxxx" onChange={handleChange} required/>
+                                        <input
+                                            id="phone"
+                                            name="phone"
+                                            type="tel"
+                                            value={form.phone}
+                                            placeholder="09xxxxxxxx"
+                                            onChange={handleChange}
+                                            required
+                                        />
                                     </div>
                                 </div>
 
                                 <div className="contact-form-group">
                                     <label htmlFor="email">Email</label>
-                                    <input id="email" name="email" type="email" value={form.email}
-                                           placeholder="example@gmail.com" onChange={handleChange} required/>
+                                    <input
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        value={form.email}
+                                        placeholder="example@gmail.com"
+                                        onChange={handleChange}
+                                        required
+                                    />
                                 </div>
 
                                 <div className="contact-form-group">
                                     <label htmlFor="subject">Nội dung cần hỗ trợ</label>
-                                    <select id="subject" name="subject" value={form.subject} onChange={handleChange}
-                                            required>
+                                    <select
+                                        id="subject"
+                                        name="subject"
+                                        value={form.subject}
+                                        onChange={handleChange}
+                                        required
+                                    >
                                         <option value="">Chọn nội dung</option>
                                         <option value="product">Tư vấn cây giống</option>
                                         <option value="care">Hướng dẫn chăm sóc</option>
@@ -157,18 +187,20 @@ export default function ContactPage() {
 
                                 <div className="contact-form-group">
                                     <label htmlFor="message">Lời nhắn</label>
-                                    <textarea id="message" name="message" value={form.message}
-                                              placeholder="Nhập nội dung bạn cần hỗ trợ..." onChange={handleChange}
-                                              rows={5} required/>
+                                    <textarea
+                                        id="message"
+                                        name="message"
+                                        value={form.message}
+                                        placeholder="Nhập nội dung bạn cần hỗ trợ..."
+                                        onChange={handleChange}
+                                        rows={5}
+                                        required
+                                    />
                                 </div>
 
-                                {submitted && (
-                                    <div className="contact-success">Yêu cầu đã được gửi thành công.</div>
-                                )}
+                                {submitted && <div className="contact-success">Yêu cầu đã được gửi thành công.</div>}
 
-                                {error && (
-                                    <div className="contact-error">{error}</div>
-                                )}
+                                {error && <div className="contact-error">{error}</div>}
 
                                 <button type="submit" className="contact-submit-btn" disabled={loading}>
                                     <Send size={16}/>
@@ -186,7 +218,10 @@ export default function ContactPage() {
                             <p>Gọi trực tiếp hotline để được tư vấn cây giống và kỹ thuật trồng.</p>
                         </div>
 
-                        <a href="tel:19006868"><Phone size={16}/>1900 6868</a>
+                        <a href="tel:19006868">
+                            <Phone size={16}/>
+                            1900 6868
+                        </a>
                     </div>
                 </section>
             </main>

@@ -1,9 +1,9 @@
 import ProductCard from "../../../components/common/ProductCard.tsx";
-import "../../../styles/pages/home/featured-products-section.css"
-import {useAppDispatch, useAppSelector} from "../../../store/hooks";
-import {fetchProducts} from "../../../store/productSlice";
-import {useEffect, useState} from "react";
-import {Link} from "react-router-dom";
+import "../../../styles/pages/home/featured-products-section.css";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { fetchProducts } from "../../../store/productSlice";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 const productTabs = [
     {
@@ -26,14 +26,15 @@ const productTabs = [
 
 export default function FeaturedProductsSection() {
     const dispatch = useAppDispatch();
-    const {items: products, loading, error} = useAppSelector(state => state.products);
+    const { items: products, loading, error } = useAppSelector((state) => state.products);
     const [activeTab, setActiveTab] = useState("all");
 
     useEffect(() => {
         void dispatch(fetchProducts());
     }, [dispatch]);
 
-    const filteredProducts = activeTab === "all" ? products : products.filter((product) => product.category === activeTab);
+    const filteredProducts =
+        activeTab === "all" ? products : products.filter((product) => product.category === activeTab);
     const viewAll = activeTab === "all" ? "/products" : `/products?category=${encodeURIComponent(activeTab)}`;
 
     return (
@@ -48,9 +49,14 @@ export default function FeaturedProductsSection() {
 
                     <div className="home-product-tabs">
                         {productTabs.map((tab) => (
-                            <button key={tab.value} type="button"
-                                    className={activeTab === tab.value ? "active" : ""}
-                                    onClick={() => setActiveTab(tab.value)}>{tab.label}</button>
+                            <button
+                                key={tab.value}
+                                type="button"
+                                className={activeTab === tab.value ? "active" : ""}
+                                onClick={() => setActiveTab(tab.value)}
+                            >
+                                {tab.label}
+                            </button>
                         ))}
                     </div>
                 </div>
@@ -61,15 +67,16 @@ export default function FeaturedProductsSection() {
                     ) : error ? (
                         <p>{error}</p>
                     ) : (
-                        filteredProducts.slice(0, 8).map((product) => (
-                            <ProductCard key={product.id} {...product}></ProductCard>
-                        ))
+                        filteredProducts
+                            .slice(0, 8)
+                            .map((product) => <ProductCard key={product.id} {...product}></ProductCard>)
                     )}
                 </div>
 
                 <div className="home-products-more">
-                    <Link
-                        to={viewAll}>{activeTab === "all" ? "Xem tất cả sản phẩm →" : `Xem tất cả ${activeTab} →`}</Link>
+                    <Link to={viewAll}>
+                        {activeTab === "all" ? "Xem tất cả sản phẩm →" : `Xem tất cả ${activeTab} →`}
+                    </Link>
                 </div>
             </div>
         </section>

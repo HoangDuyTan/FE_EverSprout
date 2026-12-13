@@ -1,8 +1,8 @@
-import {FormEvent, useEffect, useState} from "react";
-import {MapPin, Pencil, Plus, Trash2} from "lucide-react";
-import type {SavedAddress} from "../../../service/addressService";
-import {useAppDispatch, useAppSelector} from "../../../store/hooks";
-import {fetchAddresses, saveAddress, removeAddress, markDefaultAddress} from "../../../store/addressesSlice";
+import { FormEvent, useEffect, useState } from "react";
+import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import type { SavedAddress } from "../../../service/addressService";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { fetchAddresses, saveAddress, removeAddress, markDefaultAddress } from "../../../store/addressesSlice";
 
 const emptyDraft = {
     receiver: "",
@@ -15,8 +15,8 @@ const emptyDraft = {
 
 export default function AddressBookTab() {
     const dispatch = useAppDispatch();
-    const userId = useAppSelector(state => state.auth.userId);
-    const {items: addresses, loading, error: loadError} = useAppSelector(state => state.addresses);
+    const userId = useAppSelector((state) => state.auth.userId);
+    const { items: addresses, loading, error: loadError } = useAppSelector((state) => state.addresses);
 
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -27,7 +27,8 @@ export default function AddressBookTab() {
     const error = actionError || loadError;
     const [success, setSuccess] = useState("");
 
-    const inputClass = "w-full h-[44px] px-3.5 bg-[#f5f7fb] border border-solid border-[#cbd5e1] rounded-xl text-[13.5px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
+    const inputClass =
+        "w-full h-[44px] px-3.5 bg-[#f5f7fb] border border-solid border-[#cbd5e1] rounded-xl text-[13.5px] text-[#1f2937] font-[inherit] focus:bg-white focus:border-[#197a35] outline-none transition";
 
     useEffect(() => {
         if (userId) void dispatch(fetchAddresses(userId));
@@ -118,8 +119,7 @@ export default function AddressBookTab() {
             closeForm();
         } catch {
             setError("Không lưu được địa chỉ. Vui lòng thử lại.");
-            await reloadAddresses().catch(() => {
-            });
+            await reloadAddresses().catch(() => {});
         } finally {
             setSaving(false);
         }
@@ -138,8 +138,7 @@ export default function AddressBookTab() {
             setSuccess("Đã thay đổi địa chỉ mặc định.");
         } catch {
             setError("Không thay đổi được địa chỉ mặc định.");
-            await reloadAddresses().catch(() => {
-            });
+            await reloadAddresses().catch(() => {});
         } finally {
             setSaving(false);
         }
@@ -172,8 +171,7 @@ export default function AddressBookTab() {
             setSuccess("Đã xóa địa chỉ.");
         } catch {
             setError("Không xóa được địa chỉ. Vui lòng thử lại.");
-            await reloadAddresses().catch(() => {
-            });
+            await reloadAddresses().catch(() => {});
         } finally {
             setSaving(false);
         }
@@ -181,12 +179,9 @@ export default function AddressBookTab() {
 
     return (
         <section className="bg-white border border-solid border-[#cbd5e1] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <div
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#e2e8f0]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#e2e8f0]">
                 <div>
-                    <h2 className="text-[19px] font-bold text-[#1f2937]">
-                        Sổ địa chỉ nhận hàng
-                    </h2>
+                    <h2 className="text-[19px] font-bold text-[#1f2937]">Sổ địa chỉ nhận hàng</h2>
                 </div>
 
                 <button
@@ -197,19 +192,13 @@ export default function AddressBookTab() {
                 >
                     <Plus size={16}/>
 
-                    <span>
-                        {showForm && editingId === null ? "Đóng biểu mẫu" : "Thêm địa chỉ mới"}
-                    </span>
+                    <span>{showForm && editingId === null ? "Đóng biểu mẫu" : "Thêm địa chỉ mới"}</span>
                 </button>
             </div>
 
-            {error && (
-                <p className="mb-4 text-[13px] text-[#dc2626]">{error}</p>
-            )}
+            {error && <p className="mb-4 text-[13px] text-[#dc2626]">{error}</p>}
 
-            {success && (
-                <p className="mb-4 text-[13px] text-[#197a35]">{success}</p>
-            )}
+            {success && <p className="mb-4 text-[13px] text-[#197a35]">{success}</p>}
 
             {showForm && (
                 <form
@@ -330,9 +319,7 @@ export default function AddressBookTab() {
             )}
 
             {loading ? (
-                <p className="text-[13px] text-[#6b7280]">
-                    Đang tải sổ địa chỉ...
-                </p>
+                <p className="text-[13px] text-[#6b7280]">Đang tải sổ địa chỉ...</p>
             ) : addresses.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-[#6b7280]">
                     Chưa có địa chỉ nào. Hãy thêm địa chỉ nhận hàng đầu tiên.
@@ -343,30 +330,20 @@ export default function AddressBookTab() {
                         <div
                             key={item.id}
                             className={`p-4 sm:p-5 rounded-xl border border-solid flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                                item.isDefault
-                                    ? "border-[#197a35] bg-[#f2f9f4]"
-                                    : "border-[#cbd5e1] bg-white"
+                                item.isDefault ? "border-[#197a35] bg-[#f2f9f4]" : "border-[#cbd5e1] bg-white"
                             }`}
                         >
                             <div className="flex items-start gap-3">
-                                <MapPin
-                                    size={18}
-                                    className="text-[#197a35] mt-0.5 shrink-0"
-                                />
+                                <MapPin size={18} className="text-[#197a35] mt-0.5 shrink-0"/>
 
                                 <div>
                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                        <span className="font-bold text-[14.5px] text-[#1f2937]">
-                                            {item.receiver}
-                                        </span>
+                                        <span className="font-bold text-[14.5px] text-[#1f2937]">{item.receiver}</span>
 
-                                        <span className="text-[13px] text-[#6b7280]">
-                                            {item.phone}
-                                        </span>
+                                        <span className="text-[13px] text-[#6b7280]">{item.phone}</span>
 
                                         {item.isDefault && (
-                                            <span
-                                                className="px-2.5 py-0.5 bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#197a35] text-[11px] font-semibold rounded-full">
+                                            <span className="px-2.5 py-0.5 bg-[#e8f5e9] border border-solid border-[#c5e5cd] text-[#197a35] text-[11px] font-semibold rounded-full">
                                                 Mặc định
                                             </span>
                                         )}
@@ -383,9 +360,7 @@ export default function AddressBookTab() {
                                     <button
                                         type="button"
                                         disabled={saving}
-                                        onClick={() =>
-                                            handleSetDefault(item.id)
-                                        }
+                                        onClick={() => handleSetDefault(item.id)}
                                         className="h-[36px] px-3 bg-white hover:bg-[#e8f5e9] border border-solid border-[#d1d5db] hover:border-[#197a35] text-[#374151] hover:text-[#197a35] rounded-lg text-[12.5px] font-semibold transition disabled:opacity-60"
                                     >
                                         Đặt mặc định

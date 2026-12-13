@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "start": "concurrently --kill-others -n WEB,DB,AI -c cyan,green,magenta \"npm run dev\" \"npm run server\" \"npm run ai\"",
+    "prestart": "node scripts/setup.cjs",
+    "start": "concurrently -n WEB,DB,AI -c cyan,green,magenta \"npm run dev\" \"npm run server\" \"npm run ai\"",
+    "setup": "node scripts/setup.cjs",
     "dev": "vite",
     "server": "json-server --watch db.json --port 3001 --host 127.0.0.1",
     "build": "vite build",

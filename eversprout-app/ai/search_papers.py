@@ -1,15 +1,32 @@
 import json
+import threading
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "embeddings.json"
+_model_lock = threading.Lock()
 
 
 @lru_cache(maxsize=1)
-def get_model():
+def _load_model():
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer("intfloat/multilingual-e5-small")
+
+
+def get_model():
+    with _model_lock:
+        return _load_model()
+
+
+def warm_up():
+    if not DATA_PATH.is_file():
+        return
+    try:
+        get_model()
+        print("[AI] Model RAG đã sẵn sàng", flush=True)
+    except Exception as exc:
+        print("[AI] Không nạp được model RAG:", type(exc).__name__, exc, flush=True)
 
 
 def search_papers(question: str, top_k: int = 3) -> list[dict]:

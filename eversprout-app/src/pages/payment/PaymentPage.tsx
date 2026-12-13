@@ -5,14 +5,13 @@ import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { formatPrice } from "../../data/cart";
-import {getCartUserId} from "../../service/cartService";
+import { getCartUserId } from "../../service/cartService";
 import { getUserById } from "../../service/userService";
-import type {SavedAddress} from "../../service/addressService";
-import type {OrderData} from "../../service/orderService";
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {fetchCart, emptyCart} from "../../store/cartSlice";
-import {fetchAddresses} from "../../store/addressesSlice";
-import {placeOrder} from "../../store/ordersSlice";
+import type { OrderData } from "../../service/orderService";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchCart, emptyCart } from "../../store/cartSlice";
+import { fetchAddresses } from "../../store/addressesSlice";
+import { placeOrder } from "../../store/ordersSlice";
 import { calculateCart, COUPON_CODE } from "../../utils/cartCalculations";
 import { createVnpayPaymentUrl, verifyVnpayReturn } from "../../utils/vnpay";
 import RecipientForm, { RecipientInfo } from "./components/RecipientForm";
@@ -31,8 +30,8 @@ interface PendingVnpayPayload {
 
 export default function PaymentPage() {
     const dispatch = useAppDispatch();
-    const items = useAppSelector(state => state.cart.items);
-    const savedAddresses = useAppSelector(state => state.addresses.items);
+    const items = useAppSelector((state) => state.cart.items);
+    const savedAddresses = useAppSelector((state) => state.addresses.items);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const vnpayHandledRef = useRef(false);
@@ -106,11 +105,14 @@ export default function PaymentPage() {
                     setRecipient(pending.recipient);
                     setPayment("vnpay");
                     setCompletedTotal(pending.orderData.total);
-                    setSubmitted(true); // Hiện xác nhận trước khi giỏ bị làm rỗng.
+                    setSubmitted(true);
                     setLoading(false);
                 }
-                try { await dispatch(emptyCart()).unwrap(); }
-                catch { if (active) setVnpayError("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng."); }
+                try {
+                    await dispatch(emptyCart()).unwrap();
+                } catch {
+                    if (active) setVnpayError("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng.");
+                }
                 if (active) navigate("/payment", { replace: true });
                 return true;
             } catch {
@@ -133,7 +135,6 @@ export default function PaymentPage() {
                     dispatch(fetchAddresses(userId)).unwrap()
                 ]);
                 if (!active) return;
-
 
                 const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0];
                 if (defaultAddr) {
@@ -287,9 +288,12 @@ export default function PaymentPage() {
         try {
             await dispatch(placeOrder(buildOrderPayload(userId, "cod"))).unwrap();
             setCompletedTotal(total);
-            setSubmitted(true); // Đơn hàng đã được tạo thành công.
-            try { await dispatch(emptyCart()).unwrap(); }
-            catch { alert("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng."); }
+            setSubmitted(true);
+            try {
+                await dispatch(emptyCart()).unwrap();
+            } catch {
+                alert("Đơn hàng đã lưu, nhưng chưa xóa được giỏ hàng.");
+            }
             window.scrollTo({ top: 0, behavior: "smooth" });
         } catch {
             alert("Không thể lưu đơn hàng lên server. Vui lòng thử lại.");
@@ -299,13 +303,13 @@ export default function PaymentPage() {
     };
 
     if (!loading && !loadError && items.length === 0 && !submitted) {
-        return <Navigate to="/cart" replace />;
+        return <Navigate to="/cart" replace/>;
     }
 
     return (
         <>
-            <Header />
-            <Navbar />
+            <Header/>
+            <Navbar/>
 
             <main className="w-full bg-[#f5f8ff] pt-7 pb-20 -mb-[60px]">
                 <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8">
@@ -364,12 +368,12 @@ export default function PaymentPage() {
                     ) : submitted ? (
                         <div className="bg-white border border-solid border-[#e5e7eb] rounded-xl p-8 max-w-[580px] mx-auto text-center">
                             <div className="w-14 h-14 bg-[#e8f5e9] text-[#197a35] rounded-full flex items-center justify-center mx-auto mb-4">
-                                <CircleCheck size={32} />
+                                <CircleCheck size={32}/>
                             </div>
                             <h2 className="text-[22px] font-bold text-[#1f2937] mb-2">Đặt hàng thành công</h2>
                             <p className="text-[#6b7280] text-[14px] leading-relaxed mb-6">
-                                Cảm ơn <strong>{recipient.fullName}</strong> đã đặt hàng tại EverSprout. Mã đơn hàng của bạn là{" "}
-                                <span className="font-mono font-bold text-[#197a35]">#{orderCode}</span>.
+                                Cảm ơn <strong>{recipient.fullName}</strong> đã đặt hàng tại EverSprout. Mã đơn hàng của
+                                bạn là <span className="font-mono font-bold text-[#197a35]">#{orderCode}</span>.
                             </p>
 
                             <div className="bg-[#f8fafc] border border-solid border-[#e5e7eb] rounded-lg p-4 text-left text-[13.5px] mb-6 flex flex-col gap-2.5">
@@ -393,10 +397,12 @@ export default function PaymentPage() {
                                             : "VNPAY Sandbox (Đã thanh toán)"}
                                     </span>
                                 </div>
-                                <div className="h-px bg-[#e5e7eb] my-1" />
+                                <div className="h-px bg-[#e5e7eb] my-1"/>
                                 <div className="flex justify-between items-center">
                                     <span className="font-bold text-[#1f2937]">Tổng thanh toán</span>
-                                    <span className="font-bold text-[#197a35] text-[17px]">{formatPrice(displayTotal)}</span>
+                                    <span className="font-bold text-[#197a35] text-[17px]">
+                                        {formatPrice(displayTotal)}
+                                    </span>
                                 </div>
                             </div>
 
@@ -430,8 +436,8 @@ export default function PaymentPage() {
                                     onSelectAddress={handleSelectAddress}
                                     onChange={setRecipient}
                                 />
-                                <ShippingSection shippingFee={shippingFee} />
-                                <PaymentMethodSection selected={payment} onSelect={setPayment} />
+                                <ShippingSection shippingFee={shippingFee}/>
+                                <PaymentMethodSection selected={payment} onSelect={setPayment}/>
                             </div>
 
                             <OrderSummary
@@ -455,7 +461,7 @@ export default function PaymentPage() {
                 </div>
             </main>
 
-            <Footer />
+            <Footer/>
         </>
     );
 }

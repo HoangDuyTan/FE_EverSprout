@@ -1,31 +1,33 @@
-import {ArrowLeft, Clock, Eye, Lightbulb} from "lucide-react";
-import {Link, useParams} from "react-router-dom";
+import { ArrowLeft, Clock, Eye, Lightbulb } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 import Header from "../../components/layout/Header";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 
-import {useEffect} from "react";
-import {useAppDispatch, useAppSelector} from "../../store/hooks";
-import {fetchGuideDetail} from "../../store/guideSlice";
+import { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchGuideDetail } from "../../store/guideSlice";
 
 import "../../styles/pages/guides/guide-detail-page.css";
 
 export default function GuideDetailPage() {
-    const {id} = useParams();
+    const { id } = useParams();
     const guideId = Number(id);
     const dispatch = useAppDispatch();
-    const {detail: guide, detailLoading: loading, detailError: error} = useAppSelector(state => state.guides);
+    const { detail: guide, detailLoading: loading, detailError: error } = useAppSelector((state) => state.guides);
     useEffect(() => {
         void dispatch(fetchGuideDetail(guideId));
     }, [dispatch, guideId]);
 
-    const detail = guide?.intro && guide.sections
-        ? {
-            intro: guide.intro,
-            sections: guide.sections,
-            tips: guide.tips ?? []
-        } : null;
+    const detail =
+        guide?.intro && guide.sections
+            ? {
+                  intro: guide.intro,
+                  sections: guide.sections,
+                  tips: guide.tips ?? []
+              }
+            : null;
 
     return (
         <>
@@ -34,14 +36,15 @@ export default function GuideDetailPage() {
 
             <main className="guide-detail-page">
                 <div className="container">
-                    <Link to="/guides" className="guide-back"><ArrowLeft size={16}/>Quay lại cẩm nang</Link>
+                    <Link to="/guides" className="guide-back">
+                        <ArrowLeft size={16}/>
+                        Quay lại cẩm nang
+                    </Link>
 
                     {loading ? (
                         <div className="guide-detail-empty">Đang tải bài viết...</div>
                     ) : error || !guide ? (
-                        <div className="guide-detail-empty">
-                            {error || "Không tìm thấy bài viết."}
-                        </div>
+                        <div className="guide-detail-empty">{error || "Không tìm thấy bài viết."}</div>
                     ) : (
                         <article className="guide-detail">
                             <header className="guide-detail-header">
@@ -49,8 +52,14 @@ export default function GuideDetailPage() {
                                 <h1>{guide.title}</h1>
                                 <p>{guide.desc}</p>
                                 <div className="guide-detail-meta">
-                                    <span><Clock size={15}/>{guide.readTime} phút đọc</span>
-                                    <span><Eye size={15}/>{guide.views} lượt xem</span>
+                                    <span>
+                                        <Clock size={15}/>
+                                        {guide.readTime} phút đọc
+                                    </span>
+                                    <span>
+                                        <Eye size={15}/>
+                                        {guide.views} lượt xem
+                                    </span>
                                     <span>{new Date(guide.date).toLocaleDateString("vi-VN")}</span>
                                 </div>
                             </header>
@@ -91,8 +100,8 @@ export default function GuideDetailPage() {
                                     <div className="guide-detail-empty">
                                         <h2>Nội dung đang được cập nhật</h2>
                                         <p>
-                                            EverSprout đang hoàn thiện bài hướng dẫn này.
-                                            Bạn có thể xem thêm các bài viết khác trong cẩm nang.
+                                            EverSprout đang hoàn thiện bài hướng dẫn này. Bạn có thể xem thêm các bài
+                                            viết khác trong cẩm nang.
                                         </p>
 
                                         <Link to="/guides">Xem các bài khác</Link>

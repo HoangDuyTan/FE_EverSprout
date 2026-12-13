@@ -4,7 +4,10 @@ import { X } from "lucide-react";
 import type { Product } from "../../../data/products";
 import { formatPrice } from "../../../data/cart";
 import { getProducts } from "../../../service/productService";
-import { cancelOrder, getOrdersByUserId, OrderRecord, OrderStatus } from "../../../service/orderService";
+import {type OrderRecord, type OrderStatus} from "../../../service/orderService";
+import {useAppDispatch, useAppSelector} from "../../../store/hooks";
+import {fetchOrders, cancelExistingOrder} from "../../../store/ordersSlice";
+import {fetchProducts} from "../../../store/productSlice";
 
 const statusLabel: Record<OrderRecord["status"], { text: string; className: string }> = {
     shipping: { text: "Đang giao", className: "bg-[#e0f2fe] text-[#0369a1]" },
@@ -34,64 +37,28 @@ interface OrdersTabProps {
 
 export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
     const navigate = useNavigate();
-    const userId = Number(localStorage.getItem("eversprout-user-id"));
-    const isLoggedIn = localStorage.getItem("eversprout-logged-in") === "true";
+    const dispatch = useAppDispatch();
+    const {userId, loggedIn: isLoggedIn} = useAppSelector(state => state.auth);
+    const {items: orders, loading, error} = useAppSelector(state => state.orders);
+    const products = useAppSelector(state => state.products.items);
 
-    const [orders, setOrders] = useState<OrderRecord[]>([]);
-    const [productsById, setProductsById] = useState<Map<number, Product>>(() => new Map());
+    const productsById = new Map(products.map(product => [product.id, product]));
     const [filter, setFilter] = useState<OrderStatus>("all");
     const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
     const [cancelling, setCancelling] = useState(false);
     const [cancelError, setCancelError] = useState("");
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
 
     useEffect(() => {
-        if (!isLoggedIn || !userId) {
-            setOrders([]);
-            setError("Vui lòng đăng nhập để xem đơn hàng.");
-            setLoading(false);
-            return;
-        }
+        if (!isLoggedIn || !userId) return;
+        void dispatch(fetchOrders(userId));
+        void dispatch(fetchProducts());
+    }, [isLoggedIn, userId, dispatch]);
 
-        Promise.all([getOrdersByUserId(userId), getProducts()])
-            .then(([orderData, productData]) => {
-                const userOrders = orderData
-                    .filter((order) => Number(order.userId) === userId)
-                    .sort((a, b) => {
-                        const [dayA, monthA, yearA] = a.date.split("/");
-                        const [dayB, monthB, yearB] = b.date.split("/");
-
-                        const dateA = new Date(
-                            Number(yearA),
-                            Number(monthA) - 1,
-                            Number(dayA)
-                        );
-
-                        const dateB = new Date(
-                            Number(yearB),
-                            Number(monthB) - 1,
-                            Number(dayB)
-                        );
-
-                        return dateB.getTime() - dateA.getTime();
-                    });
-                setOrders(userOrders);
-                setProductsById(new Map(productData.map((product) => [product.id, product])));
-                if (initialOrderCode) {
-                    const targetOrder = userOrders.find((order) => order.code === initialOrderCode);
-                    if (targetOrder) {
-                        setSelectedOrder(targetOrder);
-                    }
-                }
-            })
-            .catch(() => {
-                setError("Không tải được danh sách đơn hàng. Kiểm tra JSON Server.");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, [isLoggedIn, userId, initialOrderCode]);
+    useEffect(() => {
+        if (!initialOrderCode) return;
+        const found = orders.find(order => order.code === initialOrderCode);
+        if (found) setSelectedOrder(found);
+    }, [initialOrderCode, orders]);
 
     const handleCancelOrder = async (order: OrderRecord) => {
         if (order.status !== "shipping" || !isSameDayAsToday(order.date) || cancelling) {
@@ -101,8 +68,7 @@ export default function OrdersTab({ initialOrderCode }: OrdersTabProps) {
         setCancelling(true);
         setCancelError("");
         try {
-            const updated = await cancelOrder(order.id);
-            setOrders((prev) => prev.map((item) => (item.id === order.id ? updated : item)));
+            const updated = await dispatch(cancelExistingOrder(order.id)).unwrap();
             setSelectedOrder(updated);
         } catch {
             setCancelError("Không thể hủy đơn hàng lúc này. Vui lòng thử lại.");

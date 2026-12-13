@@ -16,14 +16,9 @@ export interface ApiCartItem extends CartRecord {
     unitPrice: number;
 }
 
-function notifyCartUpdated() {
-    window.dispatchEvent(new Event("cart-updated"));
-}
-
-// lấy acc đang login
 export function getCartUserId(): number {
     const userId = Number(localStorage.getItem("eversprout-user-id"));
-    const loggedIn = localStorage.getItem( "eversprout-logged-in");
+    const loggedIn = localStorage.getItem("eversprout-logged-in");
 
     if (loggedIn !== "true" || !Number.isSafeInteger(userId) || userId <= 0) {
         throw new Error("Vui lòng đăng nhập để sử dụng giỏ hàng.");
@@ -31,8 +26,6 @@ export function getCartUserId(): number {
     return userId;
 }
 
-// lấy ds cart
-// gọi Get/cartItems?userId=1, lấy dliệu cart của acc 1
 export async function getCartRecords(): Promise<CartRecord[]> {
     const userId = getCartUserId();
     const res = await apiClient.get<CartRecord[]>("/cartItems", {
@@ -40,9 +33,9 @@ export async function getCartRecords(): Promise<CartRecord[]> {
     });
     return res.data;
 }
-// trả về tên,ảnh,giá,tồn kho &variant hiện tại
+
 export async function getCartItems(): Promise<ApiCartItem[]> {
-    const [records, products] = await Promise.all([getCartRecords(), getProducts()]); //cho phép tải 2 collection song song, giảm tg chờ
+    const [records, products] = await Promise.all([getCartRecords(), getProducts()]);
     return records.map((item) => {
         const product = products.find((p) => p.id === item.productId);
 
@@ -67,17 +60,20 @@ export async function getCartItems(): Promise<ApiCartItem[]> {
         };
     });
 }
-// thêm sp vào cart
-export async function addCartItem(product: Product, quantity: number = 1, variant?: ProductVariant): Promise<CartRecord> {
+
+export async function addCartItem(
+    product: Product,
+    quantity: number = 1,
+    variant?: ProductVariant
+): Promise<CartRecord> {
     const userId = getCartUserId();
     if (!Number.isInteger(quantity) || quantity < 1) {
         throw new Error("Số lượng không hợp lệ.");
     }
 
     const currentProduct = await getProductById(product.id);
-    const variantId = variant?.id ?? currentProduct.variants?.[0]?.id?? "standard";
+    const variantId = variant?.id ?? currentProduct.variants?.[0]?.id ?? "standard";
 
-    //check variant(phiên bản: kích thước cao x thấp) hợp lệ theo từng loại sp(có/ko)
     const hasVariants = (currentProduct.variants?.length ?? 0) > 0;
     if (hasVariants) {
         const validVariant = currentProduct.variants?.some((v) => v.id === variantId);
@@ -88,23 +84,23 @@ export async function addCartItem(product: Product, quantity: number = 1, varian
         throw new Error("Phiên bản sản phẩm không hợp lệ.");
     }
 
-
     const records = await getCartRecords();
-    const inCart = records.filter((item) => item.productId === product.id)
+    const inCart = records
+        .filter((item) => item.productId === product.id)
         .reduce((sum, item) => sum + item.quantity, 0);
 
     if (inCart + quantity > currentProduct.stock) {
         throw new Error("Số lượng vượt quá tồn kho.");
     }
 
-    const existing = records.find((item)=>
-        item.productId === product.id && item.variantId === variantId);
+    const existing = records.find(
+        (item) => item.productId === product.id && item.variantId === variantId
+    );
 
     if (existing) {
         const res = await apiClient.patch<CartRecord>(`/cartItems/${existing.id}`, {
             quantity: existing.quantity + quantity
         });
-        notifyCartUpdated();
         return res.data;
     }
 
@@ -114,11 +110,9 @@ export async function addCartItem(product: Product, quantity: number = 1, varian
         variantId,
         quantity
     });
-    notifyCartUpdated();
     return res.data;
 }
 
-// caap nhật số lươngj
 export async function updateCartQuantity(cartId: number, quantity: number): Promise<CartRecord> {
     if (!Number.isInteger(quantity) || quantity < 1) {
         throw new Error("Số lượng phải lớn hơn 0.");
@@ -131,28 +125,25 @@ export async function updateCartQuantity(cartId: number, quantity: number): Prom
     }
 
     const product = await getProductById(item.productId);
-    const otherQuantity = records.filter((r) => r.productId === item.productId && r.id !== cartId)
+    const otherQuantity = records
+        .filter((r) => r.productId === item.productId && r.id !== cartId)
         .reduce((sum, r) => sum + r.quantity, 0);
     if (otherQuantity + quantity > product.stock) {
         throw new Error("Số lượng vượt quá tồn kho.");
     }
 
-    const res = await apiClient.patch<CartRecord>(
-        `/cartItems/${cartId}`,
-        { quantity }
-    );
-    notifyCartUpdated();
+    const res = await apiClient.patch<CartRecord>(`/cartItems/${cartId}`, {
+        quantity
+    });
     return res.data;
 }
 
-// xóa
 export async function deleteCartItem(cartId: number) {
     const records = await getCartRecords();
     if (!records.some((item) => item.id === cartId)) {
         throw new Error("Không tìm thấy sản phẩm trong giỏ.");
     }
     await apiClient.delete(`/cartItems/${cartId}`);
-    notifyCartUpdated();
 }
 
 export async function clearCartItems() {
@@ -160,5 +151,4 @@ export async function clearCartItems() {
     for (const item of records) {
         await apiClient.delete(`/cartItems/${item.id}`);
     }
-    notifyCartUpdated();
 }
